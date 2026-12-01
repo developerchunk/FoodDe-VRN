@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../context/cart-context";
-import { useMenu } from "../hooks/useMenu";
+// import { useMenu } from "../hooks/useMenu"; // paused with "Complete your meal"
 import BillSummary from "../components/BillSummary";
 import QtyStepper from "../components/QtyStepper";
-import { DishPicture } from "../components/DishParts";
-import SignUpPrompt from "../components/SignUpPrompt";
+// import { DishPicture } from "../components/DishParts"; // paused with "Complete your meal"
+// import SignUpPrompt from "../components/SignUpPrompt"; // paused: sign-in sheet before checkout
 import Sheet from "../components/Sheet";
 import { rupees, formatPhone } from "../utils/format";
-import { fetchPairings } from "../lib/menu";
+// import { fetchPairings } from "../lib/menu"; // paused with "Complete your meal"
 import { confirmCashOnDelivery, placeOrder } from "../lib/orders";
 import {
   codeFromScanned,
@@ -27,13 +27,13 @@ import { useCartAvailability } from "../hooks/useCartAvailability";
 import UnavailableNotice from "../components/UnavailableNotice";
 import { useAuth } from "../hooks/useAuth";
 import { hasSavedProfile, profileOf } from "../lib/profile";
-import { signInWithGoogle } from "../lib/auth";
+// import { signInWithGoogle } from "../lib/auth"; // paused: sign-in sheet before checkout
 import QrScanner from "../components/QrScanner";
 import { canScanQr } from "../utils/qr";
 import { track } from "../lib/track";
 
 const PROFILE_KEY = "brajrasoi.profile.v1";
-const PROMPT_KEY = "brajrasoi.signupPrompt.v1";
+// const PROMPT_KEY = "brajrasoi.signupPrompt.v1"; // paused: sign-in sheet before checkout
 /* What the guest has filled in so far, for this tab only: a trip to the
    coupons screen and back must not empty the form or reset how they pay. */
 const DRAFT_KEY = "ird.checkoutDraft.v1";
@@ -105,7 +105,7 @@ export default function CheckoutPage() {
     remove,
     clear,
     setInstructions,
-    flash,
+    // flash, // paused with the sign-in sheet
   } = useCart();
   const navigate = useNavigate();
 
@@ -119,27 +119,27 @@ export default function CheckoutPage() {
   /* Sent here by the order page when a payment failed or timed out. */
   const failedPayment = useLocation().state?.paymentFailed ?? null;
 
-  /* Add-ons: the database picks dishes from the kitchens already cooking this
-     order (it alone knows which those are); the live menu supplies the rest
-     and drops anything that stopped being available since. */
-  const { items: menu } = useMenu();
-  const cartKey = lines.map((l) => l.id).sort().join(",");
-  const [pairings, setPairings] = useState([]);
+  // /* Add-ons: the database picks dishes from the kitchens already cooking this
+  //    order (it alone knows which those are); the live menu supplies the rest
+  //    and drops anything that stopped being available since. */
+  // const { items: menu } = useMenu();
+  // const cartKey = lines.map((l) => l.id).sort().join(",");
+  // const [pairings, setPairings] = useState([]);
 
-  useEffect(() => {
-    let cancelled = false;
-    fetchPairings(cartKey ? cartKey.split(",") : []).then((ids) => {
-      if (!cancelled) setPairings(ids);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [cartKey]);
+  // useEffect(() => {
+  //   let cancelled = false;
+  //   fetchPairings(cartKey ? cartKey.split(",") : []).then((ids) => {
+  //     if (!cancelled) setPairings(ids);
+  //   });
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, [cartKey]);
 
-  const suggestions = pairings
-    .map((id) => menu.find((m) => m.id === id))
-    .filter((m) => m && m.availableNow && !lines.some((l) => l.id === m.id))
-    .slice(0, 6);
+  // const suggestions = pairings
+  //   .map((id) => menu.find((m) => m.id === id))
+  //   .filter((m) => m && m.availableNow && !lines.some((l) => l.id === m.id))
+  //   .slice(0, 6);
 
   /* Reaching checkout with something in the cart, once per arrival: what it
      was worth is what is lost if the visit ends without paying. */
@@ -220,24 +220,24 @@ export default function CheckoutPage() {
     }));
   }
 
-  /* Offered once per browsing session — declining must not mean being asked
-     again. */
-  const [prompt, setPrompt] = useState(() => {
-    try {
-      return sessionStorage.getItem(PROMPT_KEY) !== "seen";
-    } catch {
-      return true;
-    }
-  });
+  // /* Offered once per browsing session — declining must not mean being asked
+  //    again. */
+  // const [prompt, setPrompt] = useState(() => {
+  //   try {
+  //     return sessionStorage.getItem(PROMPT_KEY) !== "seen";
+  //   } catch {
+  //     return true;
+  //   }
+  // });
 
-  const closePrompt = useCallback(() => {
-    setPrompt(false);
-    try {
-      sessionStorage.setItem(PROMPT_KEY, "seen");
-    } catch {
-      /* private mode — it simply asks again next visit */
-    }
-  }, []);
+  // const closePrompt = useCallback(() => {
+  //   setPrompt(false);
+  //   try {
+  //     sessionStorage.setItem(PROMPT_KEY, "seen");
+  //   } catch {
+  //     /* private mode — it simply asks again next visit */
+  //   }
+  // }, []);
 
   const set = (key) => (e) => {
     const value =
@@ -358,21 +358,23 @@ export default function CheckoutPage() {
 
   return (
     <main className="wrap page co-page" id="main">
+      {/* PAUSED — sign-in sheet before checkout.
       <SignUpPrompt
-        /* The session arrives a tick after mount, and again on the way
+        / * The session arrives a tick after mount, and again on the way
            back from Google, so this is derived rather than stored: someone
-           signed in is never asked to sign in. */
+           signed in is never asked to sign in. * /
         open={prompt && !signedIn}
         onSkip={closePrompt}
         onGoogle={async () => {
           closePrompt();
-          /* Leaves for Google and comes back to this page; the cart is in
+          / * Leaves for Google and comes back to this page; the cart is in
              localStorage and the room in sessionStorage, both of which survive
-             a redirect in the same tab. */
+             a redirect in the same tab. * /
           const result = await signInWithGoogle();
           if (!result.ok) flash(result.error, "error");
         }}
       />
+      */}
 
       <h1 className="sr-only">Checkout</h1>
 
@@ -450,6 +452,7 @@ export default function CheckoutPage() {
         </div>
       </section>
 
+      {/* PAUSED — "Complete your meal" suggestions.
       {suggestions.length > 0 && (
         <section className="card co-meal" aria-labelledby="meal-title">
           <h2 id="meal-title" className="co-label">
@@ -478,6 +481,7 @@ export default function CheckoutPage() {
           </ul>
         </section>
       )}
+      */}
 
       <section className="card co-save" aria-labelledby="save-title">
         <h2 id="save-title" className="co-label">
@@ -523,7 +527,7 @@ export default function CheckoutPage() {
         ) : (
           bill.freeDeliveryGap > 0 && (
             <p className="co-save__hint">
-              Add <strong>{rupees(bill.freeDeliveryGap)}</strong> more and delivery is on us.
+              Add items worth <strong>{rupees(bill.freeDeliveryGap)}</strong> more and get FREE Delivery now!
             </p>
           )
         )}
