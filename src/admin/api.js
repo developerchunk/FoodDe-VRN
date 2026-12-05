@@ -282,6 +282,52 @@ export const loadActivityLog = async ({ from, to, before, limit = 100, name, sid
     }),
   );
 
+/* Everything a receipt needs, read straight from the tables (the super admin
+   may read orders and what hangs off them, migration 0018). */
+const ORDER_ROW = `
+  id, order_no, receipt_token, status, created_at, paid_at, collected_at, collected_via,
+  payment_method, guest_name, guest_phone, note, coupon_code,
+  subtotal_paise, discount_paise, delivery_paise, packing_paise, tax_paise, total_paise,
+  room:addresses(room_number, place:places(name)),
+  items:order_items(id, name_snapshot, qty, unit_price_paise, line_total_paise)
+`;
+
+/* Unpaid checkouts never reached a kitchen; every other status is an order. */
+const UNPAID = ["pending_payment", "failed"];
+export const ORDER_STATUS_GROUPS = {
+  all: { label: "All orders", apply: (q) => q.not("paid_at", "is", null) },
+  open: {
+    label: "In progress",
+    apply: (q) => q.not("paid_at", "is", null).in("status", ["paid", "sent_to_kitchen", "preparing", "out_for_delivery"]),
+  },
+  delivered: { label: "Delivered", apply: (q) => q.eq("status", "delivered") },
+  cancelled: { label: "Cancelled", apply: (q) => q.eq("status", "cancelled") },
+  unpaid: { label: "Unpaid checkouts", apply: (q) => q.is("paid_at", null).in("status", UNPAID) },
+};
+
+/**
+ * One page of orders, newest first, with the total that match.
+ *
+ * `search` matches anywhere in the order number, so "K4P2" finds
+ * IRD-260925-K4P2. A search looks across every date: someone asking about an
+ * order by its number rarely knows which week it was.
+ */
+export async function searchOrders({ search, sinceIso, group = "all", offset = 0, limit = 50 }) {
+  let q = supabase.from("orders").select(ORDER_ROW, { count: "exact" });
+  q = (ORDER_STATUS_GROUPS[group] ?? ORDER_STATUS_GROUPS.all).apply(q);
+  const term = String(search ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]/g, "");
+  if (term) q = q.ilike("order_no", `%${term}%`);
+  else if (sinceIso) q = q.gte("created_at", sinceIso);
+  const { data, error, count } = await q
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error) throw new Error(friendly(error));
+  return { rows: data ?? [], count: count ?? 0 };
+}
+
 export const listCoupons = async () =>
   must(await supabase.from("coupons").select("*").order("created_at", { ascending: false }));
 

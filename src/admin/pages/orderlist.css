@@ -1,0 +1,132 @@
+/* The super admin's order list, and the receipts it prints. */
+
+.adm-toolbar .adm-ol-search {
+  flex: 2 1 260px;
+  max-width: 420px;
+}
+
+/* What is selected, and the one thing to do with it. Stays in view while the
+   list scrolls beneath it. */
+.adm-ol-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius);
+  background: var(--teal-800);
+  color: var(--cream);
+  box-shadow: var(--shadow);
+}
+.adm-ol-bar > span {
+  margin-right: auto;
+}
+.adm-ol-bar .btn-ghost {
+  color: var(--cream);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Wide enough to hold every column; scrolls sideways rather than clipping. */
+.adm-table-wrap.adm-ol-wrap {
+  overflow-x: auto;
+}
+.adm-ol-table td {
+  vertical-align: top;
+}
+.adm-ol-table .adm-cell-main strong,
+.adm-ol-table .adm-cell-main small,
+.adm-ol-phone,
+.adm-ol-table td:nth-child(6) {
+  white-space: nowrap;
+}
+
+.adm-ol-check {
+  width: 44px;
+}
+.adm-ol-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal-800);
+  cursor: pointer;
+}
+.adm-ol-table tr.is-selected td {
+  background: color-mix(in srgb, var(--teal-600) 7%, transparent);
+}
+.adm-ol-phone {
+  display: block;
+  color: var(--ink-soft);
+}
+.adm-ol-table .actions .btn + .btn {
+  margin-left: 6px;
+}
+
+.adm-ol-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 0;
+}
+
+@media (max-width: 719px) {
+  .adm-ol-table td {
+    vertical-align: middle;
+  }
+  /* On a phone each row is a card; the checkbox sits on top of it. */
+  .adm-ol-table td.adm-ol-check {
+    display: block;
+    width: auto;
+    padding-bottom: 2px;
+    text-align: left;
+  }
+  .adm-ol-table tr.is-selected {
+    background: color-mix(in srgb, var(--teal-600) 7%, transparent);
+  }
+  .adm-ol-table tr.is-selected td {
+    background: none;
+  }
+  .adm-ol-table thead {
+    display: none;
+  }
+  .adm-ol-phone {
+    text-align: right;
+  }
+}
+
+/* ------------------------------------------------------------------ print */
+.adm-print {
+  display: none;
+}
+
+@media print {
+  /* While receipts are printing, the page is only the receipts. */
+  body.adm-printing > *:not(.adm-print) {
+    display: none !important;
+  }
+  body.adm-printing {
+    background: #fff;
+  }
+  body.adm-printing .adm-print {
+    display: block;
+  }
+  .adm-print__page {
+    break-after: page;
+    break-inside: avoid;
+  }
+  .adm-print__page:last-child {
+    break-after: auto;
+  }
+  .adm-print .receipt {
+    box-shadow: none;
+    border: 1px solid #d8d8d8;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .adm-print .receipt__table tbody tr:nth-child(even) td {
+    background: none;
+  }
+}
