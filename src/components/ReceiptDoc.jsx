@@ -1,42 +1,27 @@
 import { rupeesExact, maskPhone, formatDateTime } from "../utils/format";
 import { Cloche } from "./Icons";
 import { SELLER } from "../utils/seller";
-
-const STATUS_LABEL = {
-  pending_payment: "Awaiting payment",
-  paid: "Paid",
-  sent_to_kitchen: "With the kitchen",
-  preparing: "Being prepared",
-  out_for_delivery: "On its way",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-  failed: "Failed",
-};
-
-/** Whether money has changed hands. A cash-on-delivery order is with the
-    kitchens before it is paid, so its status says nothing about the money. */
-const receiptIsPaid = (order) => order.is_paid ?? order.status !== "pending_payment";
+import {
+  RECEIPT_LEGAL,
+  RECEIPT_TAX_LABEL,
+  RECEIPT_THANKS,
+  receiptIsPaid,
+  receiptPaymentLine,
+  receiptStatusLine,
+} from "../utils/receipt";
 
 /**
- * The receipt itself: one document, shared by the guest's receipt page and the
- * admin's receipt download, so the two can never disagree.
+ * The receipt itself, as the guest sees it. The admin's PDF download
+ * (src/lib/receiptPdf) draws the same document from the same wording helpers
+ * in utils/receipt, so the two can never disagree.
  *
  * `order` is shaped like get_receipt's row: line items in `items`, every amount
  * in integer paise, and the room rather than a street address.
  */
 export default function ReceiptDoc({ order }) {
   const items = order.items || [];
-  const cod = order.payment_method === "cod";
   const paid = receiptIsPaid(order);
-  const paymentLine = cod
-    ? paid
-      ? order.collected_via === "cash"
-        ? "Paid in cash"
-        : "Paid online"
-      : "Cash on delivery"
-    : paid
-      ? "Paid"
-      : "Not yet paid";
+  const paymentLine = receiptPaymentLine(order);
 
   return (
     <article className="receipt" aria-label={`Receipt for order ${order.order_no}`}>
@@ -75,9 +60,7 @@ export default function ReceiptDoc({ order }) {
         <div>
           <small>Status</small>
           <strong className={order.status === "pending_payment" ? "" : "receipt__paid"}>
-            {cod && order.status === "paid"
-              ? "Confirmed"
-              : STATUS_LABEL[order.status] ?? order.status}
+            {receiptStatusLine(order)}
           </strong>
         </div>
       </div>
@@ -157,7 +140,7 @@ export default function ReceiptDoc({ order }) {
           </div>
         )}
         <div>
-          <dt>CGST 2.5% + SGST 2.5%</dt>
+          <dt>{RECEIPT_TAX_LABEL}</dt>
           <dd className="rupee">{rupeesExact(order.tax_paise)}</dd>
         </div>
         <div className="receipt__grand">
@@ -173,8 +156,8 @@ export default function ReceiptDoc({ order }) {
       )}
 
       <footer className="receipt__foot">
-        <p>Thank you for eating with us. Any questions, WhatsApp us this receipt number.</p>
-        <p className="receipt__legal">Not a valid tax invoice</p>
+        <p>{RECEIPT_THANKS}</p>
+        <p className="receipt__legal">{RECEIPT_LEGAL}</p>
       </footer>
     </article>
   );

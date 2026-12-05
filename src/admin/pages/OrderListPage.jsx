@@ -1,20 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useState } from "react";
 import { ORDER_STATUS_GROUPS, searchOrders } from "../api";
 import { Badge, LoadState, PageHead } from "../ui";
 import { useLoad, useNotice } from "../helpers";
 import { maskPhone, rupees } from "../../utils/format";
-import ReceiptDoc from "../../components/ReceiptDoc";
 import "./orderlist.css";
 
 /**
  * Every order, for the super admin: find one by its number, and download the
  * receipt of one order or of many at once.
  *
- * A download is the guest's own receipt (ReceiptDoc), one per page, handed to
- * the browser's print dialog with "Save as PDF" -- the same way a guest saves
- * theirs -- so the rupee sign, the layout and the numbers are exactly what the
- * guest was given. Nothing here reaches a kitchen, a rider or a guest.
+ * A download is a PDF file saved straight to the computer: one receipt per
+ * page, laid out and worded like the guest's own receipt (src/lib/receiptPdf).
+ * Nothing here reaches a kitchen, a rider or a guest.
  */
 
 const TZ = "Asia/Kolkata";
@@ -50,7 +47,7 @@ const payment = (o) => {
   return o.collected_via === "cash" ? "Cash on delivery · cash" : "Cash on delivery · online";
 };
 
-/** An order row, reshaped to what get_receipt returns, which ReceiptDoc reads. */
+/** An order row, reshaped to what get_receipt returns, which the PDF reads. */
 function toReceipt(o) {
   return {
     order_no: o.order_no,
@@ -83,56 +80,11 @@ function toReceipt(o) {
   };
 }
 
-/* The suggested file name: the print dialog takes it from the page title. */
-function fileTitle(orders) {
-  if (orders.length === 1) return `Receipt ${orders[0].order_no}`;
+/* "Receipt IRD-261201-K1P2.pdf", or "Receipts 12 orders 2026-12-06.pdf". */
+function fileName(orders) {
+  if (orders.length === 1) return `Receipt ${orders[0].order_no}.pdf`;
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
-  return `Receipts ${orders.length} orders ${day}`;
-}
-
-/**
- * Renders the receipts outside the admin shell, then opens the print dialog.
- * While it is open, print CSS hides everything else on the page, so the PDF
- * holds the receipts and nothing more.
- */
-function PrintReceipts({ orders, onDone }) {
-  const doneRef = useRef(onDone);
-  useEffect(() => {
-    doneRef.current = onDone;
-  });
-
-  useEffect(() => {
-    const prevTitle = document.title;
-    document.title = fileTitle(orders);
-    document.body.classList.add("adm-printing");
-    const done = () => doneRef.current();
-    window.addEventListener("afterprint", done);
-    /* One frame so the receipts are laid out before the dialog snapshots them. */
-    const t = requestAnimationFrame(() => {
-      const started = Date.now();
-      window.print();
-      /* Where print() waits for the dialog to close it is over now; elsewhere
-         afterprint says so. */
-      if (Date.now() - started > 300) done();
-    });
-    return () => {
-      cancelAnimationFrame(t);
-      window.removeEventListener("afterprint", done);
-      document.body.classList.remove("adm-printing");
-      document.title = prevTitle;
-    };
-  }, [orders]);
-
-  return createPortal(
-    <div className="adm-print" aria-hidden="true">
-      {orders.map((o) => (
-        <div key={o.id} className="adm-print__page">
-          <ReceiptDoc order={toReceipt(o)} />
-        </div>
-      ))}
-    </div>,
-    document.body,
-  );
+  return `Receipts ${orders.length} orders ${day}.pdf`;
 }
 
 async function loadPage({ search, period, group, offset }) {
@@ -156,7 +108,8 @@ export default function OrderListPage() {
   /* Kept by id across searches and filters, so a selection can be built up
      from several searches and downloaded together. */
   const [selected, setSelected] = useState(() => new Map());
-  const [printing, setPrinting] = useState(null);
+  /* Which download is being prepared: an order id, or "selected". */
+  const [saving, setSaving] = useState(null);
   const notify = useNotice();
 
   /* Search as the admin types, once they pause. */
@@ -202,9 +155,26 @@ export default function OrderListPage() {
       return next;
     });
 
+  /* pdf-lib and the fonts load on the first download, never with the page. */
+  const download = async (orders, key) => {
+    setSaving(key);
+    try {
+      const { buildReceiptsPdf, saveFile } = await import("../../lib/receiptPdf");
+      const bytes = await buildReceiptsPdf(orders.map(toReceipt));
+      saveFile(bytes, fileName(orders));
+    } catch (e) {
+      notify(e.message || "Could not make the PDF. Please try again.", "error");
+    } finally {
+      setSaving(null);
+    }
+  };
+
   /* Newest first in the PDF, as in the list. */
   const downloadSelected = () =>
-    setPrinting([...selected.values()].sort((a, b) => b.created_at.localeCompare(a.created_at)));
+    download(
+      [...selected.values()].sort((a, b) => b.created_at.localeCompare(a.created_at)),
+      "selected",
+    );
 
   const sub = loading && !data
     ? null
@@ -266,9 +236,11 @@ export default function OrderListPage() {
             type="button"
             className="btn adm-btn-action adm-btn-sm"
             onClick={downloadSelected}
-            disabled={Boolean(printing)}
+            disabled={Boolean(saving)}
           >
-            Download {selected.size === 1 ? "receipt" : `${selected.size} receipts`}
+            {saving === "selected"
+              ? "Preparing PDF…"
+              : `Download ${selected.size === 1 ? "receipt" : `${selected.size} receipts`}`}
           </button>
         </div>
       )}
@@ -349,10 +321,10 @@ export default function OrderListPage() {
                       <button
                         type="button"
                         className="btn btn-ghost adm-btn-sm"
-                        onClick={() => setPrinting([o])}
-                        disabled={Boolean(printing)}
+                        onClick={() => download([o], o.id)}
+                        disabled={Boolean(saving)}
                       >
-                        Download
+                        {saving === o.id ? "Preparing…" : "Download"}
                       </button>
                     </td>
                   </tr>
@@ -374,7 +346,6 @@ export default function OrderListPage() {
         </div>
       )}
 
-      {printing && <PrintReceipts orders={printing} onDone={() => setPrinting(null)} />}
     </>
   );
 }

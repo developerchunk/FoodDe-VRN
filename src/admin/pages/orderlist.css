@@ -1,4 +1,4 @@
-/* The super admin's order list, and the receipts it prints. */
+/* The super admin's order list. */
 
 .adm-toolbar .adm-ol-search {
   flex: 2 1 260px;
@@ -94,39 +94,5 @@
   }
   .adm-ol-phone {
     text-align: right;
-  }
-}
-
-/* ------------------------------------------------------------------ print */
-.adm-print {
-  display: none;
-}
-
-@media print {
-  /* While receipts are printing, the page is only the receipts. */
-  body.adm-printing > *:not(.adm-print) {
-    display: none !important;
-  }
-  body.adm-printing {
-    background: #fff;
-  }
-  body.adm-printing .adm-print {
-    display: block;
-  }
-  .adm-print__page {
-    break-after: page;
-    break-inside: avoid;
-  }
-  .adm-print__page:last-child {
-    break-after: auto;
-  }
-  .adm-print .receipt {
-    box-shadow: none;
-    border: 1px solid #d8d8d8;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-  .adm-print .receipt__table tbody tr:nth-child(even) td {
-    background: none;
   }
 }
