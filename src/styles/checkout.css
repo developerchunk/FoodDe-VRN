@@ -925,6 +925,10 @@ select.input {
   padding: 11px 18px;
   font-size: 14px;
 }
+.receipt-actions__error {
+  flex-basis: 100%;
+  margin: 0;
+}
 
 .receipt {
   position: relative;

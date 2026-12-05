@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useReceipt } from "../hooks/useReceipt";
 import { rupees } from "../utils/format";
@@ -10,6 +11,23 @@ export default function ReceiptPage() {
      sending a guest to the menu and losing their order. */
   const from = useLocation().state?.from ?? null;
   const { order, loading } = useReceipt(id);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(null);
+
+  /* The same PDF the admin downloads. pdf-lib and its fonts load on this tap,
+     never with the menu. */
+  const downloadPdf = async () => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const { buildReceiptsPdf, saveFile } = await import("../lib/receiptPdf");
+      saveFile(await buildReceiptsPdf([order]), `Receipt ${order.order_no}.pdf`);
+    } catch {
+      setSaveError("Could not make the PDF. Please try again, or use Print.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -67,6 +85,27 @@ export default function ReceiptPage() {
           <button
             type="button"
             className="btn btn-ghost"
+            onClick={downloadPdf}
+            disabled={saving}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+            </svg>
+            {saving ? "Preparing PDF…" : "Download PDF"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
             onClick={() => window.print()}
           >
             <svg
@@ -81,7 +120,7 @@ export default function ReceiptPage() {
               <path d="M7 9V4h10v5M7 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" />
               <rect x="7" y="14" width="10" height="7" rx="1.2" />
             </svg>
-            Print / Save as PDF
+            Print
           </button>
           <a
             className="btn btn-ghost"
@@ -92,6 +131,11 @@ export default function ReceiptPage() {
             Share on WhatsApp
           </a>
         </div>
+        {saveError && (
+          <p className="field-error receipt-actions__error" role="alert">
+            {saveError}
+          </p>
+        )}
       </div>
 
       <ReceiptDoc order={order} />
