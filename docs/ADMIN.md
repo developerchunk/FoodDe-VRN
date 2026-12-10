@@ -12,8 +12,11 @@ download it. Who gets in is decided by the database (`admin_users`, migration
 One person may hold both roles (one row each).
 
 **Kitchens have a guest profile** (migration 0035): photo, tagline, cuisines,
-story, highlights, "serving since", list order and the Vrindavan Original
-mark, edited on the Kitchens page. Guests see only that and the FSSAI licence
+story, highlights, "serving since", list order, the Vrindavan Original
+mark and a **required Google Maps link** (Google Maps → Share → Copy link;
+migrations 0038–0039), edited on the Kitchens page. Guests open the link
+from "About restaurant"; a restaurant without one shows no map button, and
+the stored coordinates are never used for it. Guests see only that and the FSSAI licence
 — never the WhatsApp number, owner or GST. See docs/REDESIGN.md.
 
 **Admin access lasts 30 minutes from signing in** (migration 0023). The

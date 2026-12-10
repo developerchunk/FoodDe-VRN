@@ -24,6 +24,11 @@ const listOut = (s, re) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
+/* The restaurant's own Google Maps link (Share → Copy link). The database
+   holds the same rule (0039): an https Google Maps address only. */
+const MAP_LINK =
+  /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.(com|co\.in)\/maps([/?]|$)|maps\.google\.(com|co\.in)([/?]|$))/i;
+
 /* Never let a failed clean-up of an old photo spoil a save that worked. */
 const dropImage = (url) => {
   if (url) deleteDishImage(url).catch(() => {});
@@ -52,6 +57,7 @@ const EMPTY = {
   is_original: false,
   since_year: "",
   sort_order: "0",
+  map_url: "",
 };
 
 const hours = (k) =>
@@ -76,6 +82,9 @@ function validate(f) {
     e.since_year = "A year, e.g. 1998";
   if (!/^-?\d+$/.test(String(f.sort_order).trim())) e.sort_order = "A whole number, e.g. 10";
   if (f.tagline.length > 80) e.tagline = "Keep it under 80 characters.";
+  if (!f.map_url.trim()) e.map_url = "Paste the restaurant's link from Google Maps.";
+  else if (!MAP_LINK.test(f.map_url.trim()))
+    e.map_url = "That is not a Google Maps link. In Google Maps: Share → Copy link.";
   return e;
 }
 
@@ -93,6 +102,7 @@ function KitchenForm({ initial, onSaved, onClose }) {
     highlights: listIn(initial?.highlights, "\n"),
     since_year: initial?.since_year ?? "",
     sort_order: String(initial?.sort_order ?? 0),
+    map_url: initial?.map_url ?? "",
   }));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -160,6 +170,7 @@ function KitchenForm({ initial, onSaved, onClose }) {
         is_original: f.is_original,
         since_year: f.since_year === "" ? null : Number(f.since_year),
         sort_order: Number(f.sort_order),
+        map_url: f.map_url.trim(),
         ...(removing && !photo ? { cover_url: null } : {}),
       });
       setRowId(row.id);
@@ -228,6 +239,24 @@ function KitchenForm({ initial, onSaved, onClose }) {
           }}
           onUndo={() => setRemoving(false)}
         />
+        <Field
+          label="Google Maps link"
+          required
+          error={errors.map_url}
+          hint="Open the restaurant in Google Maps → Share → Copy link. Guests open it from About restaurant."
+          wide
+        >
+          <input
+            className="input"
+            type="url"
+            inputMode="url"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="https://maps.app.goo.gl/…"
+            value={f.map_url}
+            onChange={set("map_url")}
+          />
+        </Field>
         <Field label="Tagline" error={errors.tagline} hint="One line, e.g. Home-style Brijwasi thalis" wide>
           <input className="input" maxLength={80} value={f.tagline} onChange={set("tagline")} />
         </Field>

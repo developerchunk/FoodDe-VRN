@@ -73,7 +73,6 @@ export default function KitchenHero({ kitchen, offers, onAbout }) {
               <div className="k-hero__row">
                 <KitchenStatus kitchen={kitchen} />
                 <span className="k-hero__actions">
-                  <MapLink kitchen={kitchen} />
                   <button type="button" className="k-hero__about" onClick={onAbout}>
                     About restaurant <ChevronIcon size={14} />
                   </button>

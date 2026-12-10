@@ -117,8 +117,8 @@ await check("get_menu() names each dish's kitchen, nothing more", (data, error) 
   !error && (data ?? []).every((r) => !("whatsapp_number" in r) && !("owner_name" in r)),
   () => db.rpc("get_menu"),
 );
-/* the map pin is public since 0037: it is the shop's own location */
-const PRIVATE_KITCHEN = ["whatsapp_number", "owner_name", "gst_number"];
+/* guests get the restaurant's Google Maps link (0038), not its coordinates */
+const PRIVATE_KITCHEN = ["whatsapp_number", "owner_name", "gst_number", "latitude", "longitude"];
 await check("get_kitchens() — the public profile only", (data, error) =>
   !error && (data ?? []).every((r) => PRIVATE_KITCHEN.every((k) => !(k in r))),
   () => db.rpc("get_kitchens"),
