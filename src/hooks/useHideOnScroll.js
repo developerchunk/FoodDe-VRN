@@ -8,8 +8,13 @@ import { useEffect, useState } from "react";
  * Small movements are ignored, so a finger resting on the screen does not
  * make the bar flicker; the direction is judged only once the page has
  * moved `travel` pixels from where it was last judged.
+ *
+ * `content` is for a bar with something tall above it (a restaurant's card):
+ * the content that follows the bar. The bar may only hide once that content
+ * has scrolled up under the header -- before then the bar's own place in the
+ * page is still on screen, and sliding the bar away would leave a hole there.
  */
-export function useHideOnScroll({ near = 120, travel = 12 } = {}) {
+export function useHideOnScroll({ near = 120, travel = 12, content = null } = {}) {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
@@ -19,7 +24,9 @@ export function useHideOnScroll({ near = 120, travel = 12 } = {}) {
     const judge = () => {
       frame = 0;
       const y = window.scrollY;
-      if (y < near) {
+      const header = document.querySelector(".site-header")?.offsetHeight ?? 0;
+      const stillInPlace = content?.current && content.current.getBoundingClientRect().top > header;
+      if (y < near || stillInPlace) {
         setHidden(false);
         anchor = y;
       } else if (Math.abs(y - anchor) >= travel) {
@@ -36,7 +43,7 @@ export function useHideOnScroll({ near = 120, travel = 12 } = {}) {
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [near, travel]);
+  }, [near, travel, content]);
 
   return hidden;
 }

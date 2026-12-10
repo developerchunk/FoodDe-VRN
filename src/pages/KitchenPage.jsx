@@ -80,7 +80,9 @@ export default function KitchenPage() {
   const railRef = useRef(null);
   const listTopRef = useRef(null);
   const firstPass = useRef(true);
-  const railAway = useHideOnScroll();
+  /* the restaurant's card sits above the bar, so it hides only once the
+     dishes below it have scrolled up under the header */
+  const railAway = useHideOnScroll({ content: listTopRef });
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -199,10 +201,10 @@ export default function KitchenPage() {
       <main className="wrap page page--narrow" id="main">
         <div className="empty-state card empty-state--page">
           <Cloche size={42} />
-          <h1 className="section-title">This kitchen is not taking orders</h1>
+          <h1 className="section-title">This restaurant is not taking orders</h1>
           <p className="muted">It may be closed for the day. The others are a tap away.</p>
           <Link to="/menu" className="btn btn-primary">
-            See all kitchens
+            See all restaurants
           </Link>
         </div>
       </main>

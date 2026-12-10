@@ -15,6 +15,10 @@ It owns neither end of the transaction:
 IRD is the layer in the middle: one interface, chosen kitchens, one order,
 fanned out to whoever has to act on it.
 
+> **Naming note — restaurants.** Partner kitchens are called **restaurants**
+> in everything a guest reads (pages, dialogs, policies; `/restaurant/<id>`).
+> Code, tables (`kitchens`) and the admin's Kitchens page keep "kitchen".
+
 > **Naming note.** This was previously called a "rest house" (and "guest house",
 > "place", "Places & rooms" in the admin). It is now an **Accommodation Partner**
 > in all wording — admin screens, docs and this file. Code identifiers, database
@@ -31,7 +35,7 @@ fanned out to whoever has to act on it.
 3. The guest browses **kitchens** at `/menu` — search across dishes and
    kitchens, "What's on your mind?" (a kind of dish, shown from every kitchen
    that makes it), offers, top picks, the kitchen list — and orders from one
-   kitchen's page at `/kitchen/<id>`, which carries its profile.
+   restaurant's page at `/restaurant/<id>`, which carries its profile.
 4. **One kitchen per order.** Adding a dish from a second kitchen asks
    "Start a new cart?" (Go back / Start new cart); the database refuses a
    mixed order too (migration 0036).
@@ -83,7 +87,7 @@ rest follow in the usual order (lib/curation.js). See docs/REDESIGN.md.
   name with the room number beneath it. On a phone, once a room is known, the
   lockup shrinks to the cloche so the accommodation partner's name has room.
 - **Pages:** `/` is a short home page; `/about` is About us with the founder's note (linked from the footer); the kitchens live at `/menu` (and at
-  `/menu?id=<code>` for room links; the older `/r/<code>` stickers redirect there), each kitchen at `/kitchen/<id>`. Copy is kept minimal and English only — no
+  `/menu?id=<code>` for room links; the older `/r/<code>` stickers redirect there), each restaurant at `/restaurant/<id>` (old `/kitchen/<id>` links redirect). Copy is kept minimal and English only — no
   Hindi text.
 - **Guests enter by scanning their room's QR, never from the home page.** The
   home page has no cart or orders link, and the floating cart bar is

@@ -146,6 +146,9 @@
   /* where the side columns pin: under the header and the filter bar */
   --pin-top: calc(var(--header-h) + 100px);
   display: grid;
+  /* one column on a phone, and it may not grow to fit a row that scrolls
+     sideways inside it (Top picks) -- that pushed the dishes off screen */
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   padding-block: 20px 30px;
   align-items: start;
@@ -942,127 +945,126 @@
 
 /* ================================ breakpoints ============================ */
 
-/* On a phone each dish is a row: the words on the left, the square picture on
-   the right with Add sitting on its lower edge. The rows share one white
-   panel, split by dashed rules, rather than being separate cards -- it fits
-   twice as many dishes on a screen and reads like every food app. */
+/* On a phone dishes sit two to a row: the square picture on top, then the
+   veg mark and any Bestseller tag, the name, when it is served, and the
+   price with Add beside it -- the grid food apps use for a restaurant's
+   menu. Description and cooking time wait in the dish's sheet. */
 @media (max-width: 559px) {
   .dish-grid {
-    gap: 0;
-    padding: 0 14px;
-    background: var(--paper);
-    border: 1px solid var(--sand-deep);
-    border-radius: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
   }
   .dish {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 128px;
-    grid-template-areas: "body media";
-    align-items: start;
-    gap: 14px;
-    padding: 18px 0 26px;
     border: 0;
-    border-top: 1px dashed var(--sand-deep);
     border-radius: 0;
     box-shadow: none;
     background: transparent;
     overflow: visible;
   }
-  .dish:first-child {
-    border-top: 0;
-  }
   .dish:hover {
     transform: none;
     box-shadow: none;
   }
-  .dish.is-in-cart {
-    border-color: var(--sand-deep);
-  }
   .dish__media {
-    grid-area: media;
-    width: 128px;
-    background: transparent;
-  }
-  .dish__art {
     border-radius: 16px;
-    background: #f3e6cd;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .dish.is-in-cart .dish__media {
+    outline: 2px solid rgba(217, 95, 63, 0.55);
+    outline-offset: 2px;
   }
   .dish .badge {
     display: none;
   }
   .dish__body {
-    grid-area: body;
-    min-width: 0;
-    padding: 0;
+    padding: 10px 2px 0;
   }
-  /* grid, not block: the mark centres its dot with grid */
-  .dish__veg {
+  /* Placed by hand: the veg mark and tags share the first line, then the
+     name, when it is served, and the price and Add on the last line --
+     pushed to the bottom so they line up across the two cards of a row. */
+  .dish__body {
     display: grid;
-    margin-bottom: 8px;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 8px;
   }
-  .dish__name {
-    font-size: 17px;
+  .dish__veg {
+    grid-area: 1 / 1;
+    display: grid;
+    width: 14px;
+    height: 14px;
+    align-self: center;
   }
   .dish__tags {
+    grid-area: 1 / 2;
     display: flex;
-  }
-  .dish__price--row {
-    display: block;
-    margin-top: 8px;
-    font-size: 17px;
-  }
-  .dish__desc {
-    font-size: 12.5px;
-    margin-top: 6px;
-  }
-  .dish__meta {
-    margin-top: 6px;
+    margin: 0;
     font-size: 11.5px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .dish__name {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .dish__meal {
+    grid-area: 3 / 1 / 4 / -1;
   }
   .dish__foot {
+    grid-area: 4 / 1 / 5 / -1;
+    align-self: end;
+  }
+  .dish__name {
+    margin-top: 6px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .dish__desc,
+  .dish__meta {
     display: none;
   }
-
-  /* Add, on the picture's lower edge */
-  .dish__action--media {
-    display: block;
-    position: absolute;
-    left: 50%;
-    bottom: -16px;
-    transform: translateX(-50%);
+  .dish__meal {
+    margin-top: 4px;
+    font-size: 11px;
   }
-  .dish__action--media .dish__add {
+  .dish__foot {
+    margin-top: 0;
+    padding-top: 10px;
+    gap: 8px;
+  }
+  .dish__price {
+    font-size: 16px;
+  }
+  .dish__action--foot .dish__add {
     justify-content: center;
-    width: 104px;
-    height: 38px;
-    padding: 0;
+    min-width: 76px;
+    height: 34px;
+    padding: 0 12px;
     border: 1.5px solid var(--ember);
     border-radius: 10px;
     background: #fff;
     color: var(--ember-deep);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     box-shadow: 0 6px 14px -8px rgba(217, 95, 63, 0.8);
   }
-  .dish__action--media .dish__add svg,
-  .dish__action--media .dish__add-long {
+  .dish__action--foot .dish__add svg,
+  .dish__action--foot .dish__add-long {
     display: none;
   }
-  .dish__action--media .dish__add:hover {
-    background: var(--ember-soft);
+  .dish__action--foot .stepper {
+    height: 34px;
   }
-  .dish__action--media .stepper {
-    width: 104px;
-    height: 38px;
-    justify-content: space-between;
-  }
-  .dish__action--media .dish__closed {
-    display: block;
-    background: #fff;
-    padding: 7px 10px;
-    font-size: 12px;
+  .dish__action--foot .dish__closed {
+    font-size: 11.5px;
   }
 }
 

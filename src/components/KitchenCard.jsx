@@ -13,7 +13,7 @@ export default function KitchenCard({ kitchen, dishes = [] }) {
   const known = dishes.filter((d) => d.loved).slice(0, 2);
   return (
     <Link
-      to={`/kitchen/${kitchen.id}`}
+      to={`/restaurant/${kitchen.id}`}
       className={`k-card ${kitchen.openNow ? "" : "is-closed"}`}
     >
       <span className="k-card__pic">

@@ -33,7 +33,7 @@ export const POLICIES = {
       {
         h: "Who you are buying from",
         p: [
-          `${SELLER.name} is the seller of every order placed on this website. The food is prepared by our partner kitchens in Vrindavan and brought to your room by our delivery partners. The accommodation you are staying at lets us serve its rooms but does not sell the food.`,
+          `${SELLER.name} is the seller of every order placed on this website. The food is prepared by our partner restaurants in Vrindavan and brought to your room by our delivery partners. The accommodation you are staying at lets us serve its rooms but does not sell the food.`,
         ],
       },
       {
@@ -48,7 +48,7 @@ export const POLICIES = {
           "Everything on the menu is vegetarian.",
           "Prices are in Indian rupees. GST at 5% is added to the food total and shown in your bill.",
           "Delivery and packing charges, any minimum order value and any discount are shown in your bill before you pay. The bill you pay is the one that applies.",
-          "Dishes are available only during the hours shown on the menu, while the kitchen preparing them is open. Availability can change at any time.",
+          "Dishes are available only during the hours shown on the menu, while the restaurant preparing them is open. Availability can change at any time.",
           "Photos show how a dish is usually served; portions and presentation may vary slightly.",
         ],
       },
@@ -61,7 +61,7 @@ export const POLICIES = {
       {
         h: "Payment",
         p: [
-          "You can pay online in advance, through Razorpay, or choose cash on delivery and pay the delivery partner in cash or online when your order arrives. An order paid online is confirmed and sent to the kitchen only after the payment succeeds; a cash-on-delivery order is sent to the kitchen when you place it. We never see or store your card, UPI or bank details.",
+          "You can pay online in advance, through Razorpay, or choose cash on delivery and pay the delivery partner in cash or online when your order arrives. An order paid online is confirmed and sent to the restaurant only after the payment succeeds; a cash-on-delivery order is sent to the restaurant when you place it. We never see or store your card, UPI or bank details.",
         ],
       },
       {
@@ -182,14 +182,14 @@ export const POLICIES = {
       {
         h: "When we cancel an order",
         p: [
-          "If we cannot fulfil your order — for example a kitchen cannot prepare it, a dish is no longer available, or no delivery partner can reach you — we cancel it and refund the full amount you paid. You will see the cancellation on your order page.",
+          "If we cannot fulfil your order — for example a restaurant cannot prepare it, a dish is no longer available, or no delivery partner can reach you — we cancel it and refund the full amount you paid. You will see the cancellation on your order page.",
         ],
       },
       {
         h: "Cancelling your own order",
         list: [
-          `You can cancel for a full refund until the kitchen accepts your order. Contact us on WhatsApp at ${phone} with your order number as soon as possible.`,
-          "Once the kitchen has accepted the order and started preparing it, it cannot be cancelled or refunded, because the food is made fresh for you.",
+          `You can cancel for a full refund until the restaurant accepts your order. Contact us on WhatsApp at ${phone} with your order number as soon as possible.`,
+          "Once the restaurant has accepted the order and started preparing it, it cannot be cancelled or refunded, because the food is made fresh for you.",
         ],
       },
       {
@@ -239,7 +239,7 @@ export const POLICIES = {
       {
         h: "When we deliver",
         p: [
-          "Each dish can be ordered only while it is being served, as shown on the menu. Your order is sent to the kitchen once your payment succeeds, or straight away if you choose cash on delivery.",
+          "Each dish can be ordered only while it is being served, as shown on the menu. Your order is sent to the restaurant once your payment succeeds, or straight away if you choose cash on delivery.",
         ],
       },
       {

@@ -1,6 +1,16 @@
 import { Link } from "react-router-dom";
 import OfferStrip from "./OfferStrip";
-import { ArrowIcon, ChevronIcon, ClockIcon, LeafIcon, StarIcon } from "./Icons";
+import { ArrowIcon, ChevronIcon, ClockIcon, LeafIcon, MapPinIcon, StarIcon } from "./Icons";
+
+/** Opens the restaurant in the phone's maps app (or Google Maps). */
+export function MapLink({ kitchen, className = "" }) {
+  if (!kitchen?.mapUrl) return null;
+  return (
+    <a className={`map-link ${className}`} href={kitchen.mapUrl} target="_blank" rel="noopener noreferrer">
+      <MapPinIcon size={15} /> View on map
+    </a>
+  );
+}
 
 /** "Open now · 7 am – 11 pm", or when it opens next. */
 export function KitchenStatus({ kitchen, short = false }) {
@@ -42,28 +52,33 @@ export function KitchenTags({ kitchen }) {
  */
 export default function KitchenHero({ kitchen, offers, onAbout }) {
   return (
-    <section className="k-hero" aria-label="Kitchen">
+    <section className="k-hero" aria-label="Restaurant">
       <div className="k-hero__band">
         {kitchen?.coverUrl && <img className="k-hero__cover" src={kitchen.coverUrl} alt="" />}
         <Link to="/menu" className="k-hero__back">
-          <ArrowIcon size={15} /> All kitchens
+          <ArrowIcon size={15} /> All restaurants
         </Link>
       </div>
 
       <div className="k-hero__card card">
         {kitchen ? (
           <>
-            <KitchenTags kitchen={kitchen} />
-            <h1 className="k-hero__name">{kitchen.name}</h1>
-            {kitchen.tagline && <p className="k-hero__tagline">{kitchen.tagline}</p>}
-            <p className="k-hero__meta">
-              {[kitchen.cuisines.slice(0, 3).join(", "), kitchen.area].filter(Boolean).join(" · ")}
-            </p>
-            <div className="k-hero__row">
-              <KitchenStatus kitchen={kitchen} />
-              <button type="button" className="k-hero__about" onClick={onAbout}>
-                About kitchen <ChevronIcon size={14} />
-              </button>
+            <div className="k-hero__info">
+              <KitchenTags kitchen={kitchen} />
+              <h1 className="k-hero__name">{kitchen.name}</h1>
+              {kitchen.tagline && <p className="k-hero__tagline">{kitchen.tagline}</p>}
+              <p className="k-hero__meta">
+                {[kitchen.cuisines.slice(0, 3).join(", "), kitchen.area].filter(Boolean).join(" · ")}
+              </p>
+              <div className="k-hero__row">
+                <KitchenStatus kitchen={kitchen} />
+                <span className="k-hero__actions">
+                  <MapLink kitchen={kitchen} />
+                  <button type="button" className="k-hero__about" onClick={onAbout}>
+                    About restaurant <ChevronIcon size={14} />
+                  </button>
+                </span>
+              </div>
             </div>
             {offers?.length > 0 && (
               <div className="k-hero__offers">

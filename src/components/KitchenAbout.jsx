@@ -1,5 +1,5 @@
 import Sheet from "./Sheet";
-import { KitchenStatus, KitchenTags } from "./KitchenHero";
+import { KitchenStatus, KitchenTags, MapLink } from "./KitchenHero";
 import { BuildingIcon, CheckIcon, ClockIcon, ShieldIcon } from "./Icons";
 
 /**
@@ -11,7 +11,7 @@ import { BuildingIcon, CheckIcon, ClockIcon, ShieldIcon } from "./Icons";
 export default function KitchenAbout({ kitchen, open, onClose }) {
   if (!kitchen) return null;
   return (
-    <Sheet open={open} title="About this kitchen" onClose={onClose}>
+    <Sheet open={open} title="About this restaurant" onClose={onClose}>
       <div className="k-about">
         {kitchen.coverUrl && <img className="k-about__cover" src={kitchen.coverUrl} alt="" />}
         <KitchenTags kitchen={kitchen} />
@@ -30,7 +30,7 @@ export default function KitchenAbout({ kitchen, open, onClose }) {
         )}
 
         <dl className="k-about__facts">
-          {(kitchen.address || kitchen.area) && (
+          {(kitchen.address || kitchen.area || kitchen.mapUrl) && (
             <div>
               <dt>
                 <BuildingIcon size={16} /> Address
@@ -39,6 +39,7 @@ export default function KitchenAbout({ kitchen, open, onClose }) {
                 {kitchen.address && kitchen.address.includes(kitchen.area)
                   ? kitchen.address
                   : [kitchen.address, kitchen.area].filter(Boolean).join(", ")}
+                <MapLink kitchen={kitchen} className="k-about__map" />
               </dd>
             </div>
           )}
@@ -70,7 +71,7 @@ export default function KitchenAbout({ kitchen, open, onClose }) {
         </dl>
 
         <p className="k-about__foot">
-          Every kitchen on In Room Dining is chosen for its hygiene, food quality and taste.
+          Every restaurant on In Room Dining is chosen for its hygiene, food quality and taste.
         </p>
       </div>
     </Sheet>

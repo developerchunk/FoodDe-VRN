@@ -160,6 +160,16 @@ const shapeKitchen = (row) => {
     fssai: row.fssai_license || null,
     sort: row.sort_order ?? 0,
     dishCount: row.dish_count ?? 0,
+    /* "View on map": the pin when the admin has set one (0037), else the
+       address, else nothing */
+    mapUrl:
+      row.latitude != null && row.longitude != null
+        ? `https://www.google.com/maps/search/?api=1&query=${row.latitude},${row.longitude}`
+        : row.address
+          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+              [row.name, row.address, row.area, "Vrindavan"].filter(Boolean).join(", "),
+            )}`
+          : null,
   };
 };
 

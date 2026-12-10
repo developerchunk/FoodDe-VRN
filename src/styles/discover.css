@@ -622,8 +622,13 @@
   padding: 18px 18px 16px;
   border-radius: 22px;
   display: grid;
-  gap: 6px;
+  gap: 12px;
   box-shadow: var(--shadow-lg);
+}
+.k-hero__info {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
 }
 .k-hero__name {
   font-family: var(--font-body);
@@ -653,6 +658,26 @@
   padding-top: 10px;
   border-top: 1px dashed var(--sand-deep);
 }
+.k-hero__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--teal-700);
+}
+.map-link:hover,
+.k-hero__about:hover {
+  text-decoration: underline;
+}
+.k-about__map {
+  margin-top: 6px;
+}
 .k-hero__about {
   display: inline-flex;
   align-items: center;
@@ -665,11 +690,7 @@
   transform: rotate(-90deg);
 }
 .k-hero__offers {
-  margin-top: 8px;
-  overflow: hidden;
-}
-.k-hero__offers .offers {
-  overflow-x: auto;
+  min-width: 0;
 }
 .k-hero__skeleton {
   display: grid;
@@ -691,14 +712,35 @@
 .k-hero__skeleton span:last-child {
   width: 45%;
 }
+/* Wide screens: the card spans the band, the restaurant on the left and its
+   offers stacked on the right, so nothing hangs half off the photograph. */
 @media (min-width: 1000px) {
   .k-hero__band {
-    height: 190px;
+    height: 170px;
   }
   .k-hero__card {
-    max-width: 720px;
-    margin: -96px 0 0 28px;
-    padding: 22px 26px 18px;
+    margin: -84px 28px 0;
+    padding: 24px 28px;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+    align-items: center;
+    gap: 32px;
+  }
+  .k-hero__card:has(.k-hero__skeleton) {
+    grid-template-columns: 1fr;
+  }
+  .k-hero__offers {
+    padding-left: 28px;
+    border-left: 1px dashed var(--sand-deep);
+  }
+  .k-hero__offers .offers {
+    flex-direction: column;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .k-hero__offers .offer {
+    min-width: 0;
+    max-width: none;
   }
 }
 
@@ -894,4 +936,32 @@
 /* the picture already says what it is: "Add" is enough on it */
 .pick__add .dish__add-long {
   display: none;
+}
+
+/* ---------- sideways rows fade out at the edges instead of cutting off ---------- */
+.types__row,
+.offers,
+.picks__row,
+.filters__chips {
+  /* the left fade is no wider than the row's padding, so the first card is
+     whole until it is scrolled; the right fade is the wide, soft one */
+  --fade: 56px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - var(--fade)), transparent);
+}
+/* rows that start flush with the text would lose their first item's edge to
+   a left fade, so they fade on the right only */
+.offers--compact,
+.filters .filters__chips,
+.menu-layout__main .picks__row {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+}
+
+/* on wide screens the filter chips do not scroll, so nothing fades */
+@media (min-width: 1000px) {
+  .filters .filters__chips {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }

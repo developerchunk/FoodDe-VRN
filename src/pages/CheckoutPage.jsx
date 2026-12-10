@@ -109,7 +109,7 @@ export default function CheckoutPage() {
     // flash, // paused with the sign-in sheet
   } = useCart();
   /* "Add items" goes back to the kitchen this cart is from. */
-  const moreFrom = kitchen ? `/kitchen/${kitchen.id}` : "/menu";
+  const moreFrom = kitchen ? `/restaurant/${kitchen.id}` : "/menu";
   const navigate = useNavigate();
 
   /* A cart can outlive the hours that made its dishes orderable. place_order

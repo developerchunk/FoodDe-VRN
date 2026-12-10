@@ -66,6 +66,11 @@ function LegacyCheckout() {
   return <Navigate to="/cart" replace state={state} />;
 }
 
+function LegacyKitchenLink() {
+  const { id } = useParams();
+  return <Navigate to={`/restaurant/${encodeURIComponent(id)}`} replace />;
+}
+
 /* Stickers printed before /menu?id= existed still carry /r/<code>. */
 function LegacyRoomLink() {
   const { code } = useParams();
@@ -101,7 +106,9 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/menu" element={<DiscoverPage />} />
-          <Route path="/kitchen/:id" element={<KitchenPage />} />
+          <Route path="/restaurant/:id" element={<KitchenPage />} />
+          {/* the first address restaurant pages had */}
+          <Route path="/kitchen/:id" element={<LegacyKitchenLink />} />
           {/* a room link is /menu?id=<opaque code>; the id resolves to the
               guest house and room (see utils/property) */}
           <Route path="/r/:code" element={<LegacyRoomLink />} />

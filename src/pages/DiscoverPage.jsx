@@ -142,8 +142,8 @@ export default function DiscoverPage() {
                 setQuery(e.target.value);
                 if (dishType && e.target.value) pickType(null);
               }}
-              placeholder="Search for a dish or a kitchen"
-              aria-label="Search dishes and kitchens"
+              placeholder="Search for a dish or a restaurant"
+              aria-label="Search dishes and restaurants"
             />
             {query && (
               <button type="button" className="search__clear" onClick={() => setQuery("")} aria-label="Clear search">
@@ -158,12 +158,12 @@ export default function DiscoverPage() {
         {loading ? (
           <div className="empty-state card">
             <span className="spinner spinner--dark" aria-hidden="true" />
-            <h3>Finding Vrindavan’s kitchens…</h3>
+            <h3>Finding Vrindavan’s restaurants…</h3>
           </div>
         ) : error ? (
           <div className="empty-state card">
             <Cloche size={44} />
-            <h3>The kitchens could not be loaded</h3>
+            <h3>The restaurants could not be loaded</h3>
             <p className="muted">Please try again in a moment.</p>
             <button type="button" className="btn btn-ghost" onClick={() => window.location.reload()}>
               Try again
@@ -172,7 +172,7 @@ export default function DiscoverPage() {
         ) : !kitchens.length ? (
           <div className="empty-state card">
             <Cloche size={44} />
-            <h3>No kitchens are taking orders just now</h3>
+            <h3>No restaurants are taking orders just now</h3>
             <p className="muted">Please check back shortly.</p>
           </div>
         ) : (
@@ -227,14 +227,14 @@ export default function DiscoverPage() {
                 <section className="kitchens" aria-labelledby="kitchens-title">
                   <div className="kitchens__head">
                     <h2 id="kitchens-title" className="disc-title">
-                      {kitchens.length} {kitchens.length === 1 ? "kitchen" : "kitchens"} to explore
+                      {kitchens.length} {kitchens.length === 1 ? "restaurant" : "restaurants"} to explore
                     </h2>
                     <p className="kitchens__sub">
                       Chosen for hygiene, food quality and taste — Vrindavan’s best, and its originals.
                     </p>
                   </div>
 
-                  <div className="filters__chips kitchens__chips" role="group" aria-label="Filter kitchens">
+                  <div className="filters__chips kitchens__chips" role="group" aria-label="Filter restaurants">
                     <Chip id="open" chip={chip} onChip={setChip}>
                       Open now
                     </Chip>
@@ -258,9 +258,9 @@ export default function DiscoverPage() {
                     </div>
                   ) : (
                     <div className="empty-state card">
-                      <h3>No kitchens match</h3>
+                      <h3>No restaurants match</h3>
                       <button type="button" className="btn btn-ghost" onClick={() => setChip(null)}>
-                        Show all kitchens
+                        Show all restaurants
                       </button>
                     </div>
                   )}
@@ -297,7 +297,7 @@ function Results({ query, type, results, byKitchen, onClear }) {
       <header className="results__head">
         <h2 className="disc-title">
           {type
-            ? `${type.name} from ${groups.length} ${groups.length === 1 ? "kitchen" : "kitchens"}`
+            ? `${type.name} from ${groups.length} ${groups.length === 1 ? "restaurant" : "restaurants"}`
             : `Results for “${query}”`}
         </h2>
         <button type="button" className="linkish" onClick={onClear}>
@@ -315,7 +315,7 @@ function Results({ query, type, results, byKitchen, onClear }) {
 
       {kitchenHits.length > 0 && (
         <div className="results__block">
-          <h3 className="results__label">Kitchens</h3>
+          <h3 className="results__label">Restaurants</h3>
           <div className="kitchens__list">
             {kitchenHits.map((k) => (
               <KitchenCard key={k.id} kitchen={k} dishes={byKitchen.get(k.id)} />
@@ -329,7 +329,7 @@ function Results({ query, type, results, byKitchen, onClear }) {
           {!type && <h3 className="results__label">Dishes</h3>}
           {groups.map(({ kitchen, dishes }) => (
             <div key={kitchen.id} className="by-kitchen">
-              <Link to={`/kitchen/${kitchen.id}`} className="by-kitchen__head">
+              <Link to={`/restaurant/${kitchen.id}`} className="by-kitchen__head">
                 <span>
                   <strong>{kitchen.name}</strong>
                   <small>
@@ -338,7 +338,7 @@ function Results({ query, type, results, byKitchen, onClear }) {
                   </small>
                 </span>
                 <span className="by-kitchen__go">
-                  {dishes.length > PER_KITCHEN ? `See all ${dishes.length}` : "View kitchen"}
+                  {dishes.length > PER_KITCHEN ? `See all ${dishes.length}` : "View restaurant"}
                   <ArrowIcon size={14} />
                 </span>
               </Link>

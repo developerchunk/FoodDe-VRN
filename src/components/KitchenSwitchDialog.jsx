@@ -37,8 +37,8 @@ export default function KitchenSwitchDialog() {
           Start a new cart?
         </h2>
         <p id="switch-text" className="switch__text">
-          Your cart has dishes from <strong>{kitchen.name}</strong>. We take one kitchen per
-          order, so adding this clears your cart.
+          Your cart has dishes from <strong>{kitchen.name}</strong>. We take one restaurant
+          per order, so adding this clears your cart.
         </p>
         <div className="switch__actions">
           <button type="button" className="btn btn-ghost" onClick={cancelSwitch} ref={keepRef}>

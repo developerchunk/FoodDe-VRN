@@ -46,7 +46,7 @@ export function pageOf(pathname) {
   if (pathname.startsWith("/receipt/")) return "/receipt";
   if (pathname.startsWith("/pay/")) return "/pay";
   if (pathname.startsWith("/r/")) return "/menu";
-  if (pathname.startsWith("/kitchen/")) return "/kitchen";
+  if (pathname.startsWith("/restaurant/")) return "/restaurant";
   return KNOWN_PAGES.has(pathname) ? pathname : "/other";
 }
 

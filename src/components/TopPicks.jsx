@@ -39,7 +39,7 @@ function PickCard({ item, showKitchen }) {
         </span>
       </div>
       {showKitchen && (
-        <Link to={`/kitchen/${item.kitchenId}`} className="pick__kitchen">
+        <Link to={`/restaurant/${item.kitchenId}`} className="pick__kitchen">
           {item.kitchenName}
         </Link>
       )}

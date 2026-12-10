@@ -9,7 +9,7 @@ import { Cloche, ClockIcon } from "../components/Icons";
 import { track } from "../lib/track";
 
 const STAGES = [
-  { id: "confirmed", title: "Order received", body: "Waiting for the kitchen to accept it." },
+  { id: "confirmed", title: "Order received", body: "Waiting for the restaurant to accept it." },
   { id: "cooking", title: "Accepted", body: "Being prepared fresh." },
   { id: "out", title: "Out for delivery", body: "On its way. Keep your phone close." },
   { id: "delivered", title: "Delivered", body: "Enjoy your meal." },
