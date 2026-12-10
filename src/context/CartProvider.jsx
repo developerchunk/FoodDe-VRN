@@ -24,7 +24,14 @@ const loadInitial = () => {
          changed underneath it. Anything malformed is simply dropped. */
       lines: Array.isArray(saved.lines)
         ? saved.lines.filter(
-            (l) => l && typeof l.id === "string" && Number.isInteger(l.pricePaise) && l.qty > 0,
+            (l) =>
+              l &&
+              typeof l.id === "string" &&
+              Number.isInteger(l.pricePaise) &&
+              l.qty > 0 &&
+              /* a cart is one kitchen's; a line saved before carts knew
+                 their kitchen cannot say which, so it goes */
+              typeof l.kitchenId === "string",
           )
         : [],
       /* A code the guest chose; null to let the database pick the best one;
@@ -61,11 +68,21 @@ function reducer(state, action) {
               imageUrl: item.imageUrl ?? null,
               art: item.art,
               palette: item.palette,
+              kitchenId: item.kitchenId,
+              kitchenName: item.kitchenName,
               qty: 1,
             },
           ];
       return { ...state, lines };
     }
+    case "replace":
+      /* a new cart from another kitchen: the old lines and any coupon
+         choice go, the cooking note too -- it was written for other food */
+      return {
+        lines: action.lines.map((l) => ({ ...l, qty: Math.min(Math.max(l.qty, 1), 20) })),
+        coupon: null,
+        instructions: "",
+      };
     case "decrement": {
       const lines = state.lines
         .map((l) => (l.id === action.id ? { ...l, qty: l.qty - 1 } : l))
@@ -184,6 +201,16 @@ export function CartProvider({ children }) {
     };
   }, [priced, localBill, charges]);
 
+  /* A dish from another kitchen waits here while the guest decides. */
+  const [pendingSwitch, setPendingSwitch] = useState(null);
+
+  const kitchenId = state.lines[0]?.kitchenId ?? null;
+  const kitchenName = state.lines[0]?.kitchenName ?? null;
+  const kitchen = useMemo(
+    () => (kitchenId ? { id: kitchenId, name: kitchenName } : null),
+    [kitchenId, kitchenName],
+  );
+
   const qtyOf = useCallback(
     (id) => state.lines.find((l) => l.id === id)?.qty || 0,
     [state.lines],
@@ -198,11 +225,32 @@ export function CartProvider({ children }) {
       /* Every change to the cart is counted where it happens (lib/track
          adds the page), so the super admin sees what is added on the menu
          and what is taken back out at checkout. */
+      kitchen,
+      pendingSwitch,
+      /* One kitchen per order: a dish from another kitchen asks first. */
       add: (item) => {
+        if (kitchen && item.kitchenId && item.kitchenId !== kitchen.id) {
+          setPendingSwitch(item);
+          return;
+        }
         dispatch({ type: "add", item });
         flash(`${item.name} added to your order`);
         track("cart_add", { item: item.id, value: item.pricePaise });
       },
+      /* "Start new cart": the old kitchen's dishes go, this one goes in. */
+      confirmSwitch: () => {
+        const item = pendingSwitch;
+        setPendingSwitch(null);
+        if (!item) return;
+        for (const l of state.lines) track("cart_remove", { item: l.id, qty: l.qty });
+        dispatch({ type: "replace", lines: [] });
+        dispatch({ type: "add", item });
+        flash(`${item.name} added to your order`);
+        track("cart_add", { item: item.id, value: item.pricePaise });
+      },
+      cancelSwitch: () => setPendingSwitch(null),
+      /* Order again: the cart becomes exactly these dishes. */
+      replaceWith: (lines) => dispatch({ type: "replace", lines }),
       decrement: (id) => {
         dispatch({ type: "decrement", id });
         track("cart_remove", { item: id, qty: 1 });
@@ -231,7 +279,7 @@ export function CartProvider({ children }) {
       couponRejected: Boolean(state.coupon) && Boolean(priced?.coupon_rejected),
       flash,
     }),
-    [state, bill, qtyOf, toast, flash, priced],
+    [state, bill, qtyOf, toast, flash, priced, kitchen, pendingSwitch],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

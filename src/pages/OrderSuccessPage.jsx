@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useReceipt } from "../hooks/useReceipt";
 import { useCart } from "../context/cart-context";
+import { fetchMenu } from "../lib/menu";
 import { PAY_WINDOW_S, closePayment, payForOrder } from "../lib/payments";
 import { rupees, maskPhone, formatDateTime } from "../utils/format";
 import { Cloche, ClockIcon } from "../components/Icons";
@@ -35,7 +36,7 @@ const POLL_MS = 15_000;
 export default function OrderSuccessPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { add, clear, lines } = useCart();
+  const { clear, lines, replaceWith, flash } = useCart();
   const { order, loading, refresh } = useReceipt(id);
   const [paying, setPaying] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(PAY_WINDOW_S);
@@ -214,10 +215,43 @@ export default function OrderSuccessPage() {
     hour12: true,
   });
 
-  const reorder = () => {
-    order.items.forEach((l) => {
-      for (let i = 0; i < l.qty; i++) add(l);
-    });
+  /* The receipt keeps each dish's name as it was ordered, not the dish
+     itself, so "Order again" finds the same names on today's menu -- all from
+     one kitchen, the one that has most of them, since a cart is one kitchen's.
+     Dishes no longer on the menu, or not served right now, are left out. */
+  const reorder = async () => {
+    const { items: menu } = await fetchMenu();
+    const named = (l) => menu.filter((m) => m.availableNow && m.name === l.name);
+    const votes = new Map();
+    for (const l of order.items)
+      for (const m of named(l)) votes.set(m.kitchenId, (votes.get(m.kitchenId) || 0) + 1);
+    const kitchenId = [...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const found = order.items
+      .map((l) => {
+        const m = named(l).find((x) => x.kitchenId === kitchenId);
+        return m && { ...m, qty: l.qty };
+      })
+      .filter(Boolean);
+    if (!found.length) {
+      flash("These dishes are not available right now", "error");
+      return;
+    }
+    replaceWith(
+      found.map((m) => ({
+        id: m.id,
+        name: m.name,
+        pricePaise: m.pricePaise,
+        sattvic: m.sattvic,
+        imageUrl: m.imageUrl ?? null,
+        art: m.art,
+        palette: m.palette,
+        kitchenId: m.kitchenId,
+        kitchenName: m.kitchenName,
+        qty: m.qty,
+      })),
+    );
+    if (found.length < order.items.length)
+      flash("Some dishes are not available right now, so they were left out", "error");
     navigate("/cart");
   };
 

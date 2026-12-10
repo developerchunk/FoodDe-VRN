@@ -96,8 +96,10 @@ await check("track_events — the way in, empty batch", allowed, () =>
 );
 
 /* The menu tables are now fully closed: everything a guest sees arrives via
-   get_menu(), which computes availability from kitchen hours internally and
-   returns no kitchen id at all. */
+   get_menu(), which computes availability from kitchen hours internally.
+   Since 0035 guests browse by kitchen, so get_menu() names each dish's
+   kitchen -- but the kitchens table, with its WhatsApp numbers, stays shut,
+   and get_kitchens() returns the public profile only. */
 await check("menu_items — table closed to the browser", blocked, () =>
   db.from("menu_items").select("id, name"),
 );
@@ -111,8 +113,18 @@ await check("categories — table closed to the browser", blocked, () =>
 await check("get_menu() — the only menu the browser gets", allowed, () =>
   db.rpc("get_menu"),
 );
-await check("get_menu() exposes no kitchen id", (data, error) =>
-  !error && (data ?? []).every((r) => !("kitchen_id" in r)), () => db.rpc("get_menu"),
+await check("get_menu() names each dish's kitchen, nothing more", (data, error) =>
+  !error && (data ?? []).every((r) => !("whatsapp_number" in r) && !("owner_name" in r)),
+  () => db.rpc("get_menu"),
+);
+const PRIVATE_KITCHEN = ["whatsapp_number", "owner_name", "gst_number", "latitude", "longitude"];
+await check("get_kitchens() — the public profile only", (data, error) =>
+  !error && (data ?? []).every((r) => PRIVATE_KITCHEN.every((k) => !(k in r))),
+  () => db.rpc("get_kitchens"),
+);
+await check("get_curation() — readable by guests", allowed, () => db.rpc("get_curation"));
+await check("curations — table closed to the browser", blocked, () =>
+  db.from("curations").select("id"),
 );
 
 /* Writes must go through the edge function, which recomputes the price.

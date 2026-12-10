@@ -7,9 +7,14 @@ download it. Who gets in is decided by the database (`admin_users`, migration
 | Role | Sees |
 |---|---|
 | `admin` | Orders · Menu · Kitchens · Categories · Accommodation Partners · Delivery partners |
-| `super_admin` | Analytics (today / daily / weekly / monthly) · Activity (anonymous guest activity, any range or hours) · Coupons (the best eligible one applies itself) · Settings (delivery charge, packing charge, free-delivery threshold, minimum order, alerts number) — read-only everywhere else |
+| `super_admin` | Top picks & order (scheduled top picks, category order and kitchen order by time of day — migration 0035) · Analytics (today / daily / weekly / monthly) · Activity (anonymous guest activity, any range or hours) · Coupons (the best eligible one applies itself) · Settings (delivery charge, packing charge, free-delivery threshold, minimum order, alerts number) — read-only everywhere else |
 
 One person may hold both roles (one row each).
+
+**Kitchens have a guest profile** (migration 0035): photo, tagline, cuisines,
+story, highlights, "serving since", list order and the Vrindavan Original
+mark, edited on the Kitchens page. Guests see only that and the FSSAI licence
+— never the WhatsApp number, owner or GST. See docs/REDESIGN.md.
 
 **Admin access lasts 30 minutes from signing in** (migration 0023). The
 database checks the time of the Google sign-in carried in the session token, so

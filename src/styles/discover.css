@@ -1,0 +1,897 @@
+/* ==========================================================================
+   Kitchens-first ordering: the kitchen list (/menu), a kitchen's page
+   (/kitchen/:id), and the shared pieces -- offers, top picks, kitchen
+   status, the "start a new cart?" dialog. See docs/REDESIGN.md.
+   ========================================================================== */
+
+/* ---------- section titles ---------- */
+.disc-title {
+  font-family: var(--font-body);
+  font-size: clamp(18px, 2.4vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+/* ---------- the list page ---------- */
+.disc {
+  /* clear of the floating cart bar on a phone */
+  padding-bottom: 120px;
+}
+@media (min-width: 1000px) {
+  .disc {
+    padding-bottom: 56px;
+  }
+}
+.disc__body {
+  display: grid;
+  /* the sideways rows must scroll inside the column, not widen it */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+  padding-top: 18px;
+  max-width: 1180px;
+}
+
+/* search sits under the header and stays there */
+.disc-search {
+  position: sticky;
+  top: calc(var(--header-h) - 1px);
+  z-index: 45;
+  background: rgba(251, 247, 240, 0.96);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--sand-deep);
+  padding-block: 12px;
+}
+.disc-search .wrap {
+  max-width: 1180px;
+}
+.disc-search__box {
+  cursor: text;
+}
+
+/* "What's on your mind?" -- round pictures of kinds of dish */
+.types__row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -20px;
+  padding: 2px 20px 4px;
+  scroll-padding-inline: 20px;
+}
+.types__row::-webkit-scrollbar {
+  display: none;
+}
+.type {
+  width: 92px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+  border-radius: 16px;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.type__pic {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--sand);
+  box-shadow: var(--shadow-sm);
+  outline: 2.5px solid transparent;
+  outline-offset: 2px;
+  transition:
+    outline-color 0.16s ease,
+    transform 0.16s ease;
+}
+.type__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.type__name {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+.type:hover .type__pic {
+  transform: translateY(-2px);
+}
+.type.is-on {
+  color: var(--ember-deep);
+}
+.type.is-on .type__pic {
+  outline-color: var(--ember);
+}
+
+/* ---------- offers ---------- */
+.offers {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -20px;
+  padding: 2px 20px 6px;
+}
+.offers::-webkit-scrollbar {
+  display: none;
+}
+.offer {
+  flex: none;
+  min-width: 250px;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  color: var(--cream);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(217, 154, 43, 0.32), transparent 55%),
+    linear-gradient(150deg, var(--teal-700), var(--teal-900));
+  box-shadow: var(--shadow);
+}
+.offer__badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-weight: 700;
+  font-size: 17px;
+  color: #fff;
+  background: linear-gradient(165deg, #e2704f, var(--ember-deep));
+  transform: rotate(-8deg);
+}
+.offer__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.offer__text strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.offer__text small {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(251, 247, 240, 0.78);
+}
+.offer__text b {
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+/* inside the kitchen card: quiet, on white */
+.offers--compact {
+  margin-inline: 0;
+  padding: 0;
+}
+.offers--compact .offer {
+  min-width: 220px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px dashed rgba(217, 95, 63, 0.45);
+  box-shadow: none;
+}
+.offers--compact .offer__badge {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.offers--compact .offer__text strong {
+  font-size: 14px;
+}
+.offers--compact .offer__text small {
+  color: var(--ink-faint);
+}
+.offers--compact .offer__text b {
+  color: var(--ember-deep);
+}
+
+/* ---------- top picks: large cards scrolled sideways ---------- */
+.picks__row {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -20px;
+  padding: 2px 20px 8px;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 20px;
+}
+.picks__row::-webkit-scrollbar {
+  display: none;
+}
+.pick {
+  flex: none;
+  width: min(64vw, 240px);
+  scroll-snap-align: start;
+  display: grid;
+  gap: 8px;
+}
+.pick__media {
+  position: relative;
+  aspect-ratio: 4 / 4.4;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--sand);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.pick__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.pick__media:hover .pick__img {
+  transform: scale(1.04);
+}
+.pick__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(4, 50, 47, 0) 38%, rgba(4, 30, 28, 0.86) 100%);
+}
+.pick__flag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--teal-900);
+  background: var(--gold-soft);
+}
+.pick__flag svg {
+  color: var(--gold-deep);
+}
+.pick__over {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 56px;
+  display: grid;
+  gap: 4px;
+  color: #fff;
+}
+.pick__name {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: inherit;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pick__name .veg-mark {
+  margin: 2px 7px 0 0;
+  vertical-align: -2px;
+}
+.veg-mark--light {
+  background: #fff;
+}
+.pick__price {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gold-soft);
+}
+.pick__add {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+.pick__add .dish__add {
+  min-width: 96px;
+  justify-content: center;
+}
+.pick__add .dish__closed {
+  color: var(--cream);
+  font-size: 13px;
+}
+.pick__kitchen {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--teal-700);
+  padding-inline: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick__kitchen:hover {
+  text-decoration: underline;
+}
+
+/* ---------- kitchen status and marks ---------- */
+.k-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.k-status--open {
+  color: var(--veg);
+}
+.k-status--closed {
+  color: var(--ember-deep);
+}
+.k-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgba(63, 138, 63, 0.18);
+}
+.k-status__hours {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.k-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.k-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.k-tag--veg {
+  color: var(--veg);
+}
+.k-tag--original {
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--teal-900);
+  background: var(--gold-soft);
+}
+.k-tag--original svg {
+  color: var(--gold-deep);
+}
+
+/* ---------- kitchen card in the list ---------- */
+.kitchens {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.kitchens__head .disc-title {
+  margin-bottom: 4px;
+}
+.kitchens__sub {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.kitchens__chips {
+  margin: 0 -20px 18px;
+  padding-inline: 20px;
+}
+.kitchens__chips .chip svg {
+  color: var(--gold);
+}
+.kitchens__chips .chip.is-on svg {
+  color: inherit;
+}
+.kitchens__list {
+  display: grid;
+  gap: 22px;
+}
+@media (min-width: 760px) {
+  .kitchens__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 30px;
+  }
+}
+
+.k-card {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 16px;
+  align-items: center;
+  color: inherit;
+  border-radius: 20px;
+  transition: transform 0.16s ease;
+}
+.k-card:hover {
+  transform: translateY(-2px);
+}
+.k-card:hover .k-card__name {
+  color: var(--teal-700);
+}
+.k-card__pic {
+  position: relative;
+  aspect-ratio: 1 / 1.08;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--teal-100), var(--sand));
+  box-shadow: var(--shadow);
+}
+.k-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.k-card__ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px 6px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  background: linear-gradient(180deg, transparent, rgba(4, 40, 37, 0.88) 55%);
+}
+.k-card__body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.k-card__veg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--veg);
+}
+.k-card__name {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  transition: color 0.16s ease;
+}
+.k-card__tagline,
+.k-card__meta,
+.k-card__known {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-card__tagline {
+  color: var(--ink);
+}
+.k-card__known {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--teal-700);
+}
+.k-card.is-closed .k-card__pic {
+  filter: grayscale(0.85);
+  opacity: 0.75;
+}
+
+/* ---------- search results and the dish-type view ---------- */
+.results {
+  display: grid;
+  gap: 22px;
+}
+.results__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.results__head .disc-title {
+  margin: 0;
+}
+.results__block {
+  display: grid;
+  gap: 16px;
+}
+.results__label {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--teal-900);
+  margin: 0;
+}
+.by-kitchen {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--sand-deep);
+}
+.by-kitchen:last-child {
+  border-bottom: 0;
+}
+.by-kitchen__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+}
+.by-kitchen__head span:first-child {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.by-kitchen__head strong {
+  font-size: 16.5px;
+  font-weight: 600;
+}
+.by-kitchen__head small {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.by-kitchen__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--teal-700);
+}
+
+/* ---------- a kitchen's page ---------- */
+.k-hero {
+  position: relative;
+  padding-top: 14px;
+}
+.k-hero__band {
+  position: relative;
+  height: 150px;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 120% at 90% 0%, rgba(217, 154, 43, 0.35), transparent 60%),
+    linear-gradient(160deg, var(--teal-700), var(--teal-900));
+}
+.k-hero__cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+.k-hero__band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(4, 30, 28, 0.15), rgba(4, 30, 28, 0.55));
+}
+.k-hero__back {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px 7px 10px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--cream);
+  background: rgba(4, 30, 28, 0.45);
+  backdrop-filter: blur(6px);
+}
+.k-hero__back svg {
+  transform: rotate(180deg);
+}
+.k-hero__card {
+  position: relative;
+  margin: -78px 14px 0;
+  padding: 18px 18px 16px;
+  border-radius: 22px;
+  display: grid;
+  gap: 6px;
+  box-shadow: var(--shadow-lg);
+}
+.k-hero__name {
+  font-family: var(--font-body);
+  font-size: clamp(23px, 4.4vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  margin: 2px 0 0;
+}
+.k-hero__tagline {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.k-hero__meta {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.k-hero__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--sand-deep);
+}
+.k-hero__about {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--teal-700);
+}
+.k-hero__about svg {
+  transform: rotate(-90deg);
+}
+.k-hero__offers {
+  margin-top: 8px;
+  overflow: hidden;
+}
+.k-hero__offers .offers {
+  overflow-x: auto;
+}
+.k-hero__skeleton {
+  display: grid;
+  gap: 10px;
+  padding-block: 4px;
+}
+.k-hero__skeleton span {
+  height: 14px;
+  border-radius: 8px;
+  background: var(--sand);
+}
+.k-hero__skeleton span:first-child {
+  width: 30%;
+}
+.k-hero__skeleton span:nth-child(2) {
+  height: 24px;
+  width: 65%;
+}
+.k-hero__skeleton span:last-child {
+  width: 45%;
+}
+@media (min-width: 1000px) {
+  .k-hero__band {
+    height: 190px;
+  }
+  .k-hero__card {
+    max-width: 720px;
+    margin: -96px 0 0 28px;
+    padding: 22px 26px 18px;
+  }
+}
+
+/* top picks inside a kitchen's menu column */
+.menu-layout__main .picks {
+  margin-bottom: 30px;
+}
+
+/* ---------- "About this kitchen" ---------- */
+.k-about {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+.k-about__cover {
+  width: 100%;
+  aspect-ratio: 16 / 8;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.k-about__name {
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0;
+}
+.k-about__cuisines {
+  margin: -4px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.k-about__story {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-line;
+}
+.k-about__points {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 14px 16px;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--teal-100);
+}
+.k-about__points li {
+  display: flex;
+  gap: 9px;
+  font-size: 14.5px;
+  color: var(--teal-900);
+}
+.k-about__points svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--teal-700);
+}
+.k-about__facts {
+  display: grid;
+  gap: 0;
+  margin: 4px 0 0;
+}
+.k-about__facts > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--sand-deep);
+}
+.k-about__facts dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.k-about__facts dd {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.k-about__note {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.k-about__mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.k-about__foot {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* ---------- where the cart is from ---------- */
+.mobile-bar__from {
+  opacity: 0.85;
+}
+.co-items__from,
+.cart-panel__from {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.co-items__from a {
+  font-weight: 600;
+  color: var(--teal-700);
+}
+.cart-panel__from {
+  margin: -4px 0 8px;
+  font-weight: 500;
+  color: var(--teal-700);
+}
+
+/* ---------- "Start a new cart?" ---------- */
+.switch {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: end center;
+  padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+}
+@media (min-width: 620px) {
+  .switch {
+    place-items: center;
+  }
+}
+.switch__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 30, 28, 0.5);
+  backdrop-filter: blur(2px);
+  animation: switch-fade 0.16s ease;
+}
+.switch__panel {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 22px 20px 18px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+  animation: switch-rise 0.2s ease;
+}
+.switch__title {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 650;
+  margin: 0 0 8px;
+}
+.switch__text {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.switch__text strong {
+  color: var(--ink);
+}
+.switch__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.switch__actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+@keyframes switch-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes switch-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch__scrim,
+  .switch__panel {
+    animation: none;
+  }
+}
+
+/* the picture already says what it is: "Add" is enough on it */
+.pick__add .dish__add-long {
+  display: none;
+}

@@ -15,6 +15,7 @@ import AnalyticsPage from "./pages/AnalyticsPage";
 import ActivityPage from "./pages/ActivityPage";
 import CouponsPage from "./pages/CouponsPage";
 import OrderListPage from "./pages/OrderListPage";
+import CurationPage from "./pages/CurationPage";
 import "./admin.css";
 
 /**
@@ -37,6 +38,7 @@ const ADMIN_NAV = [
 ];
 const SUPER_NAV = [
   { to: "order-list", label: "Order list" },
+  { to: "curation", label: "Top picks & order" },
   { to: "analytics", label: "Analytics" },
   { to: "activity", label: "Activity" },
   { to: "coupons", label: "Coupons" },
@@ -323,6 +325,7 @@ export default function AdminApp() {
           {isSuper && (
             <>
               <Route path="order-list" element={<OrderListPage />} />
+              <Route path="curation" element={<CurationPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="activity" element={<ActivityPage />} />
               <Route path="coupons" element={<CouponsPage />} />

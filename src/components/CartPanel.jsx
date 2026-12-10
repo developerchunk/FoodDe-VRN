@@ -10,7 +10,7 @@ import { ArrowIcon, CartIcon } from "./Icons";
  * button out of reach.
  */
 export default function CartPanel() {
-  const { lines, bill, add, decrement, clear } = useCart();
+  const { lines, bill, add, decrement, clear, kitchen } = useCart();
 
   return (
     <div className="cart-panel card" aria-label="Your order">
@@ -31,6 +31,10 @@ export default function CartPanel() {
           </button>
         )}
       </div>
+
+      {kitchen?.name && lines.length > 0 && (
+        <p className="cart-panel__from">From {kitchen.name}</p>
+      )}
 
       {lines.length === 0 ? (
         <div className="cart-panel__empty">

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { useMenu } from "../hooks/useMenu";
+import { useCoupons } from "../hooks/useCoupons";
 import { useCart } from "../context/cart-context";
 import FilterBar from "../components/FilterBar";
 import CategoryRail from "../components/CategoryRail";
@@ -9,18 +11,41 @@ import MobileDock from "../components/MobileDock";
 import MenuItemCard from "../components/MenuItemCard";
 import CartPanel from "../components/CartPanel";
 import StayCard from "../components/StayCard";
+import KitchenHero from "../components/KitchenHero";
+import KitchenAbout from "../components/KitchenAbout";
+import TopPicks from "../components/TopPicks";
 import { Cloche } from "../components/Icons";
 import { useHideOnScroll } from "../hooks/useHideOnScroll";
-import { floatForNow } from "../lib/dayparts";
+import { orderCategories, topPicks } from "../lib/curation";
 import { track } from "../lib/track";
 
 /* Below this the category rail is gone and the filter bar hides on the way
    down; must match the 1000px breakpoint in menu.css. */
 const PHONE = "(max-width: 999px)";
 
-export default function MenuPage() {
-  const { items, categories: adminOrder, loading, error } = useMenu();
+/**
+ * One kitchen: its profile card, its offers, its top picks, then its menu by
+ * category. A cart holds one kitchen's dishes (see CartProvider), so this page
+ * is where ordering happens.
+ */
+export default function KitchenPage() {
+  const { id } = useParams();
+  const {
+    items: everything,
+    categories: adminOrder,
+    kitchens,
+    curation,
+    loading,
+    error,
+  } = useMenu();
+  const offers = useCoupons();
   const { bill } = useCart();
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const kitchen = kitchens.find((k) => k.id === id) ?? null;
+  const items = useMemo(
+    () => everything.filter((i) => i.kitchenId === id),
+    [everything, id],
+  );
   const [query, setQuery] = useState("");
   const [quick, setQuick] = useState(null);
   const [sort, setSort] = useState("default");
@@ -34,10 +59,21 @@ export default function MenuPage() {
     return () => clearInterval(t);
   }, []);
 
-  /* what suits this hour comes first; the rest stay in the admin's order */
-  const categories = useMemo(
-    () => floatForNow(adminOrder, items, now),
-    [adminOrder, items, now],
+  /* the super admin's schedule leads when one is live; otherwise what suits
+     this hour comes first. Only this kitchen's categories are listed. */
+  const categories = useMemo(() => {
+    const own = new Set(items.map((i) => i.cat));
+    return orderCategories(
+      adminOrder.filter((c) => own.has(c.id)),
+      items,
+      curation,
+      now,
+    );
+  }, [adminOrder, items, curation, now]);
+
+  const picks = useMemo(
+    () => topPicks(everything, curation, { kitchenId: id, limit: 8 }),
+    [everything, curation, id],
   );
 
   const sectionRefs = useRef({});
@@ -158,8 +194,29 @@ export default function MenuPage() {
     setQuick(null);
   };
 
+  if (!loading && !error && !kitchen) {
+    return (
+      <main className="wrap page page--narrow" id="main">
+        <div className="empty-state card empty-state--page">
+          <Cloche size={42} />
+          <h1 className="section-title">This kitchen is not taking orders</h1>
+          <p className="muted">It may be closed for the day. The others are a tap away.</p>
+          <Link to="/menu" className="btn btn-primary">
+            See all kitchens
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const browsing = !query.trim() && !quick;
+
   return (
     <>
+      <div className="wrap">
+        <KitchenHero kitchen={kitchen} offers={offers} onAbout={() => setAboutOpen(true)} />
+      </div>
+
       {/* travels with the reader: search and filters stay reachable at any
           scroll depth (on phones search lives in the bottom dock instead, and
           the bar steps aside while scrolling down and returns on the way up) */}
@@ -185,6 +242,7 @@ export default function MenuPage() {
             sort={sort}
             onSort={setSort}
             resultCount={filtered.length}
+            placeholder={kitchen ? `Search in ${kitchen.name}` : undefined}
           />
         </div>
       </div>
@@ -224,7 +282,7 @@ export default function MenuPage() {
           ) : items.length === 0 ? (
             <div className="empty-state card">
               <Cloche size={44} />
-              <h3>Nothing on the menu just yet</h3>
+              <h3>Nothing on this menu just yet</h3>
               <p className="muted">Please check back shortly.</p>
             </div>
           ) : filtered.length === 0 ? (
@@ -240,7 +298,11 @@ export default function MenuPage() {
               </button>
             </div>
           ) : (
-            visibleCats.map((cat) => (
+            <>
+            {browsing && picks.length > 1 && (
+              <TopPicks title="Top picks" items={picks} />
+            )}
+            {visibleCats.map((cat) => (
               <section
                 key={cat.id}
                 className="menu-section"
@@ -263,7 +325,8 @@ export default function MenuPage() {
                     ))}
                 </div>
               </section>
-            ))
+            ))}
+            </>
           )}
         </main>
 
@@ -278,6 +341,13 @@ export default function MenuPage() {
         query={query}
         onQuery={setQuery}
         onOpenMenu={() => setSheetOpen(true)}
+        placeholder={kitchen ? `Search in ${kitchen.name}` : undefined}
+      />
+
+      <KitchenAbout
+        kitchen={kitchen}
+        open={aboutOpen}
+        onClose={() => setAboutOpen(false)}
       />
 
       <CategorySheet

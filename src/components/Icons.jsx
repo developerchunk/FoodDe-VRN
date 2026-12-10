@@ -399,3 +399,9 @@ export function MenuIcon({ size = 20 }) {
     </svg>
   );
 }
+
+export const CheckIcon = (p) => (
+  <Svg size={15} {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Svg>
+);

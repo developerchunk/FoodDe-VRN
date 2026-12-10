@@ -3,7 +3,7 @@
  * inside thumb reach, so browsing a long menu never needs a scroll back to the
  * top. Mirrors how food apps put navigation at the bottom of the screen.
  */
-export default function MobileDock({ query, onQuery, onOpenMenu }) {
+export default function MobileDock({ query, onQuery, onOpenMenu, placeholder = "Search dishes" }) {
   return (
     <div className="dock">
       <div className="dock__search">
@@ -23,7 +23,7 @@ export default function MobileDock({ query, onQuery, onOpenMenu }) {
           type="search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
-          placeholder="Search dishes"
+          placeholder={placeholder}
           aria-label="Search the menu"
         />
         {query && (

@@ -7,12 +7,13 @@ It owns neither end of the transaction:
 
 - **It does not own the accommodation partners.** They are customers. Their name and address
   are what the guest sees.
-- **It does not own the kitchens.** They are partners. IRD curates the best
-  dishes from several of them into one menu.
+- **It does not own the kitchens.** They are partners — a hand-picked few of
+  Vrindavan's best for hygiene, food quality and taste, and its originals.
+  Guests browse them by name, each with its own profile and menu.
 - **It does not own delivery.** Delivery partners are messaged per order.
 
-IRD is the layer in the middle: one interface, one menu, one order, fanned out
-to whoever has to act on it.
+IRD is the layer in the middle: one interface, chosen kitchens, one order,
+fanned out to whoever has to act on it.
 
 > **Naming note.** This was previously called a "rest house" (and "guest house",
 > "place", "Places & rooms" in the admin). It is now an **Accommodation Partner**
@@ -27,32 +28,46 @@ to whoever has to act on it.
    **property** (name, address from `address_map`) and a **room**. Both are
    shown to the guest — the name and room in the header, the name and full
    address in the footer.
-3. The guest browses **one menu**. They are never shown that the dishes come
-   from different kitchens — as far as they are concerned it is one menu.
-4. They pay, and **only then** is the order placed. Every order is pre-paid;
+3. The guest browses **kitchens** at `/menu` — search across dishes and
+   kitchens, "What's on your mind?" (a kind of dish, shown from every kitchen
+   that makes it), offers, top picks, the kitchen list — and orders from one
+   kitchen's page at `/kitchen/<id>`, which carries its profile.
+4. **One kitchen per order.** Adding a dish from a second kitchen asks
+   "Start a new cart?" (Go back / Start new cart); the database refuses a
+   mixed order too (migration 0036).
+5. They pay, and **only then** is the order placed. Every order is pre-paid;
    nothing reaches a kitchen before payment is confirmed.
 
 ## What happens on order — the fan-out
 
-The menu is curated across partner kitchens, so a single order may need to be
-split. On placement:
+An order comes from one kitchen. On placement, **three kinds of WhatsApp
+message** go out:
 
-1. Group the order's items **by the kitchen that cooks them**.
-2. Look up each of those kitchens' WhatsApp numbers.
-3. Send **three kinds of WhatsApp message**:
-   - **To each kitchen** — the items it specifically must cook.
-   - **To the delivery partner** — pick up from these kitchens, drop at this
-     property, this room.
-   - **To the accommodation partner** — an order was placed for room N at this time.
+- **To the kitchen** — the items to cook.
+- **To the delivery partner** — pick up from this kitchen, drop at this
+  property, this room.
+- **To the accommodation partner** — an order was placed for room N at this time.
 
-One order can therefore produce several kitchen messages, and the split is
-invisible to the guest.
+The fan-out code still groups by kitchen (tickets are one per kitchen per
+order); with one kitchen per order that is simply one ticket. Orders placed
+before the change may still span kitchens.
 
 ## Where the menu comes from
 
 Currently an Excel sheet. Each dish carries the kitchen that cooks it. That
 sheet needs an import path into the database; the kitchen mapping is what makes
-the order fan-out possible, so it is not optional metadata.
+the kitchen pages and the order fan-out possible, so it is not optional
+metadata. Each kitchen's public profile (photo, tagline, cuisines, story,
+highlights, "Vrindavan Original") is edited in the admin's Kitchens page.
+
+## What leads the screens — super admin schedules
+
+`curations` (migration 0035) holds the super admin's schedules, edited at
+`/admin/curation` ("Top picks & order"): the **Top picks** dishes, the
+**category order** and the **kitchen order**, each for a daily time window,
+chosen days and an optional date range, with a priority. `get_curation()`
+returns the one of each kind live now (IST); named items come first and the
+rest follow in the usual order (lib/curation.js). See docs/REDESIGN.md.
 
 ## Settled decisions
 
@@ -67,8 +82,8 @@ the order fan-out possible, so it is not optional metadata.
   carries the gold cloche mark and the name, then the accommodation partner's
   name with the room number beneath it. On a phone, once a room is known, the
   lockup shrinks to the cloche so the accommodation partner's name has room.
-- **Pages:** `/` is a short home page; `/about` is About us with the founder's note (linked from the footer); the menu lives at `/menu` (and at
-  `/menu?id=<code>` for room links; the older `/r/<code>` stickers redirect there). Copy is kept minimal and English only — no
+- **Pages:** `/` is a short home page; `/about` is About us with the founder's note (linked from the footer); the kitchens live at `/menu` (and at
+  `/menu?id=<code>` for room links; the older `/r/<code>` stickers redirect there), each kitchen at `/kitchen/<id>`. Copy is kept minimal and English only — no
   Hindi text.
 - **Guests enter by scanning their room's QR, never from the home page.** The
   home page has no cart or orders link, and the floating cart bar is
@@ -78,8 +93,13 @@ the order fan-out possible, so it is not optional metadata.
   scanned in that session. `/menu` opened without a room still shows the full
   menu to browse; checkout is what asks for the room's QR.
 - **Seller of record is In Room Dining.** GST and FSSAI registration are in
-  progress; until the real numbers exist, **display no licence numbers at all**.
-  Never put placeholder or example numbers in the interface.
+  progress; until the real numbers exist, **display none of In Room Dining's
+  own licence numbers**. Never put placeholder or example numbers in the
+  interface. A partner kitchen's own FSSAI licence, when entered in admin, is
+  shown on its "About this kitchen" profile; its GST number never is.
+- **No invented signals.** No star ratings, no delivery-time promises, no
+  struck-through "original" prices — we have no data behind them. Badges come
+  from real fields: Bestseller (`is_loved`), Vrindavan Original, open now.
 - **Nothing in the interface may call itself a demo.** No "demo", "test mode",
   "sample", "nothing is actually charged", "no real orders are placed" — in any
   copy, heading, badge or ribbon. Guests scan a QR in a real room and real money

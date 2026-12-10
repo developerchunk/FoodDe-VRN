@@ -8,6 +8,7 @@ import "./index.css";
 import "./styles/layout.css";
 import "./styles/menu.css";
 import "./styles/checkout.css";
+import "./styles/discover.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

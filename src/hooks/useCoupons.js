@@ -10,12 +10,17 @@ import { fetchCoupons } from "../lib/orders";
  * the label and the minimum spend, because the value is the database's business
  * and is applied by `price_order()`.
  */
+/* The last list, so moving between pages does not make the offers pop in
+   late each time; it is still asked for afresh on every mount. */
+let lastOffers = [];
+
 export function useCoupons() {
-  const [offers, setOffers] = useState([]);
+  const [offers, setOffers] = useState(lastOffers);
 
   useEffect(() => {
     let cancelled = false;
     fetchCoupons().then((rows) => {
+      lastOffers = rows;
       if (!cancelled) setOffers(rows);
     });
     return () => {

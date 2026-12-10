@@ -3,11 +3,12 @@ import { supabase } from "./supabase";
 /**
  * The menu, as the browser is allowed to see it.
  *
- * Everything comes from `get_menu()`. There is no table read here on purpose:
- * `menu_items` is closed to the browser precisely because it carries
- * `kitchen_id`, and a guest must never learn their order is being split across
- * kitchens. The function returns `is_available_now` instead — a boolean
- * computed from that kitchen's opening hours, server-side, in IST.
+ * Everything comes from three functions, never a table read: `get_menu()`
+ * (every dish, with the kitchen that cooks it and `is_available_now`, computed
+ * from that kitchen's hours server-side in IST), `get_kitchens()` (each
+ * kitchen's public profile -- the kitchens table itself, with its WhatsApp
+ * numbers, stays closed) and `get_curation()` (what the super admin has
+ * scheduled to lead right now).
  */
 
 /* DishArt has no photographs to work from yet, so each dish is given an
@@ -124,7 +125,43 @@ const shape = (row) => ({
   art: artFor(row.name, row.category_name),
   palette: PALETTES[hash(row.id) % PALETTES.length],
   tags: [row.is_loved && "bestseller", row.is_spicy && "spicy"].filter(Boolean),
+  /* a cart holds one kitchen's dishes, so every dish knows its kitchen */
+  kitchenId: row.kitchen_id,
+  kitchenName: row.kitchen_name,
+  categoryId: row.category_id,
 });
+
+/* "07:00:00" -> "7 am", "19:30:00" -> "7:30 pm" */
+export const clockText = (t) => (t ? `${clock12(t)} ${suffix(t)}` : null);
+
+/** One row of `get_kitchens()`. */
+const shapeKitchen = (row) => {
+  const allDay = row.opens_at && row.opens_at === row.closes_at;
+  return {
+    id: row.id,
+    name: row.name,
+    tagline: row.tagline || "",
+    about: row.about || "",
+    cuisines: row.cuisines || [],
+    coverUrl: row.cover_url || null,
+    original: Boolean(row.is_original),
+    sinceYear: row.since_year || null,
+    highlights: (row.highlights || []).filter(Boolean),
+    area: row.area || "",
+    address: row.address || "",
+    openNow: Boolean(row.is_open_now),
+    sundayOff: Boolean(row.is_sunday_off),
+    opensAt: clockText(row.opens_at),
+    hours: allDay
+      ? "Open 24 hours"
+      : row.opens_at && row.closes_at
+        ? `${clockText(row.opens_at)} – ${clockText(row.closes_at)}`
+        : null,
+    fssai: row.fssai_license || null,
+    sort: row.sort_order ?? 0,
+    dishCount: row.dish_count ?? 0,
+  };
+};
 
 /**
  * "Goes well with this": dishes from the kitchens already cooking something in
@@ -140,11 +177,19 @@ export async function fetchPairings(itemIds) {
   return error ? [] : (data || []).map((r) => r.id);
 }
 
-export async function fetchMenu() {
-  if (!supabase) return { items: [], categories: [], error: "not-configured" };
+const EMPTY = { items: [], categories: [], kitchens: [], curation: {} };
 
-  const { data, error } = await supabase.rpc("get_menu");
-  if (error) return { items: [], categories: [], error: error.message };
+export async function fetchMenu() {
+  if (!supabase) return { ...EMPTY, error: "not-configured" };
+
+  const [menu, kitchenRows, curationRows] = await Promise.all([
+    supabase.rpc("get_menu"),
+    supabase.rpc("get_kitchens"),
+    supabase.rpc("get_curation"),
+  ]);
+  const { data, error } = menu;
+  if (error) return { ...EMPTY, error: error.message };
+  if (kitchenRows.error) return { ...EMPTY, error: kitchenRows.error.message };
 
   const items = (data || []).map(shape);
 
@@ -156,6 +201,8 @@ export async function fetchMenu() {
     if (!seen.has(row.category_slug)) {
       seen.set(row.category_slug, {
         id: row.category_slug,
+        /* the database id, which the super admin's schedules refer to */
+        key: row.category_id,
         name: row.category_name,
         icon: iconFor(row.category_name),
         sort: row.category_sort ?? 0,
@@ -166,5 +213,13 @@ export async function fetchMenu() {
   }
   const categories = [...seen.values()].sort((a, b) => a.sort - b.sort);
 
-  return { items, categories, error: null };
+  const kitchens = (kitchenRows.data || []).map(shapeKitchen);
+
+  /* { top_picks: [ids], category_order: [ids], kitchen_order: [ids] } -- only
+     the kinds with a schedule live right now. A failure here is not worth
+     losing the menu over: everything simply falls back to its normal order. */
+  const curation = {};
+  for (const row of curationRows.data || []) curation[row.kind] = row.item_ids || [];
+
+  return { items, categories, kitchens, curation, error: null };
 }

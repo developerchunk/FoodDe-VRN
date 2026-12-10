@@ -20,6 +20,7 @@ export default function FilterBar({
   sort,
   onSort,
   resultCount,
+  placeholder = "Search for dishes or ingredients…",
 }) {
   return (
     <div className="filters">
@@ -30,7 +31,7 @@ export default function FilterBar({
           type="search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
-          placeholder="Search for dishes or ingredients…"
+          placeholder={placeholder}
           aria-label="Search the menu"
         />
         {query && (

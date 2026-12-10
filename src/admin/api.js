@@ -121,6 +121,9 @@ const BUCKET = "menu-images";
  */
 export const uploadDishImage = (dishId, blob) => uploadMenuImage("dishes", dishId, blob);
 
+/** A kitchen's photograph for its card and the top of its page. */
+export const uploadKitchenImage = (kitchenId, blob) => uploadMenuImage("kitchens", kitchenId, blob);
+
 /** A category's picture for the phone menu's category strip; as for dishes. */
 export const uploadCategoryImage = (categoryId, blob) =>
   uploadMenuImage("categories", categoryId, blob);
@@ -327,6 +330,22 @@ export async function searchOrders({ search, sinceIso, group = "all", offset = 0
   if (error) throw new Error(friendly(error));
   return { rows: data ?? [], count: count ?? 0 };
 }
+
+/* What leads the guest's screens, and when (migration 0035). */
+export const listCurations = async () =>
+  must(
+    await supabase
+      .from("curations")
+      .select("*")
+      .order("kind")
+      .order("priority", { ascending: false })
+      .order("updated_at", { ascending: false }),
+  );
+export const saveCuration = (row) =>
+  save("curations", { ...row, updated_at: new Date().toISOString() });
+export const deleteCuration = (id) => remove("curations", id);
+/** Which schedule of each kind the guest site is showing right now. */
+export const liveCuration = async () => must(await supabase.rpc("get_curation"));
 
 export const listCoupons = async () =>
   must(await supabase.from("coupons").select("*").order("created_at", { ascending: false }));

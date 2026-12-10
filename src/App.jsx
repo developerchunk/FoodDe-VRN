@@ -3,16 +3,18 @@ import {
   Routes,
   Route,
   useLocation,
+  useNavigationType,
   useParams,
   Navigate,
 } from "react-router-dom";
 import Header from "./components/Header";
-import { isMenuPath } from "./utils/routes";
 import Footer from "./components/Footer";
 import Toast from "./components/Toast";
 import MobileCartBar from "./components/MobileCartBar";
 import HomePage from "./pages/HomePage";
-import MenuPage from "./pages/MenuPage";
+import DiscoverPage from "./pages/DiscoverPage";
+import KitchenPage from "./pages/KitchenPage";
+import KitchenSwitchDialog from "./components/KitchenSwitchDialog";
 import CheckoutPage from "./pages/CheckoutPage";
 import CouponsPage from "./pages/CouponsPage";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
@@ -30,11 +32,21 @@ import { track } from "./lib/track";
    admin site. */
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
+/* Where each page was scrolled to, so Back from a kitchen returns the guest
+   to the same place in the kitchen list rather than to its top. */
+const scrolled = new Map();
+
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const navType = useNavigationType();
+  const key = pathname + search;
   useEffect(() => {
-    if (!isMenuPath(pathname)) window.scrollTo(0, 0);
-  }, [pathname]);
+    const y = navType === "POP" ? scrolled.get(key) : undefined;
+    window.scrollTo(0, y ?? 0);
+    const onScroll = () => scrolled.set(key, window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [key, navType]);
   return null;
 }
 
@@ -88,7 +100,8 @@ export default function App() {
       <ErrorBoundary>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/menu" element={<MenuPage />} />
+          <Route path="/menu" element={<DiscoverPage />} />
+          <Route path="/kitchen/:id" element={<KitchenPage />} />
           {/* a room link is /menu?id=<opaque code>; the id resolves to the
               guest house and room (see utils/property) */}
           <Route path="/r/:code" element={<LegacyRoomLink />} />
@@ -115,6 +128,7 @@ export default function App() {
       </ErrorBoundary>
       <Footer />
       <MobileCartBar />
+      <KitchenSwitchDialog />
       <Toast />
     </>
   );

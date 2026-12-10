@@ -105,8 +105,11 @@ export default function CheckoutPage() {
     remove,
     clear,
     setInstructions,
+    kitchen,
     // flash, // paused with the sign-in sheet
   } = useCart();
+  /* "Add items" goes back to the kitchen this cart is from. */
+  const moreFrom = kitchen ? `/kitchen/${kitchen.id}` : "/menu";
   const navigate = useNavigate();
 
   /* A cart can outlive the hours that made its dishes orderable. place_order
@@ -413,6 +416,11 @@ export default function CheckoutPage() {
       </section>
 
       <section className="card co-items" aria-label="Items in your order">
+        {kitchen?.name && (
+          <p className="co-items__from">
+            From <Link to={moreFrom}>{kitchen.name}</Link>
+          </p>
+        )}
         <ul>
           {lines.map((line) => (
             <li key={line.id} className="co-item">
@@ -442,7 +450,7 @@ export default function CheckoutPage() {
         {blocked && <UnavailableNotice unavailable={unavailable} onRemove={remove} />}
 
         <div className="co-chips">
-          <Link to="/menu" className="co-chip">
+          <Link to={moreFrom} className="co-chip">
             <span aria-hidden="true">+</span> Add items
           </Link>
           <button type="button" className="co-chip" onClick={() => setSheet("note")}>
@@ -538,7 +546,7 @@ export default function CheckoutPage() {
       {bill.minOrderGap > 0 && (
         <p className="co-note co-note--warn" role="status">
           The minimum order is {rupees(bill.subtotal + bill.minOrderGap)}.{" "}
-          <Link to="/menu">Add {rupees(bill.minOrderGap)} more</Link> to place it.
+          <Link to={moreFrom}>Add {rupees(bill.minOrderGap)} more</Link> to place it.
         </p>
       )}
       {!codAllowed && (
