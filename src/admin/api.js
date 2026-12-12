@@ -360,3 +360,50 @@ export async function saveCoupon(row, isNew) {
 export async function deleteCoupon(code) {
   must(await supabase.from("coupons").delete().eq("code", code));
 }
+
+// ------------------------------------------------- breakfast (super admin)
+/* Scheduled breakfast on an accommodation partner's credit (migration 0040).
+   Combos are read from their tables; every write, and everything about a
+   partner's credit, goes through a function that checks for the super admin. */
+const COMBO = `
+  *, kitchen:kitchens(id, place_name, is_active),
+  items:breakfast_combo_items(qty, dish:menu_items(id, name, price_paise, is_available))
+`;
+export const listCombos = async () =>
+  must(
+    await supabase
+      .from("breakfast_combos")
+      .select(COMBO)
+      .order("price_paise")
+      .order("sort_order")
+      .order("name"),
+  );
+/** { id?, kitchen_id, name, description, price_paise, is_active, items: [{ id, qty }] } */
+export const saveCombo = async (combo) =>
+  must(await supabase.rpc("admin_save_breakfast_combo", { p: combo }));
+export const setComboActive = async (id, active) =>
+  must(await supabase.rpc("admin_set_breakfast_combo_active", { p_id: id, p_active: active }));
+export const deleteCombo = async (id) =>
+  must(await supabase.rpc("admin_delete_breakfast_combo", { p_id: id }));
+
+/** Every accommodation partner with its credit, its link and what is scheduled. */
+export const listPartnerCredit = async () => must(await supabase.rpc("admin_partner_credit"));
+export const loadPartnerStatement = async (placeId) =>
+  must(await supabase.rpc("admin_partner_statement", { p_place_id: placeId }));
+/** kind: "settlement" | "deposit" | "adjustment". Resolves the credit afterwards. */
+export const recordPartnerPayment = async (placeId, kind, amountPaise, note) =>
+  must(
+    await supabase.rpc("admin_record_partner_payment", {
+      p_place_id: placeId,
+      p_kind: kind,
+      p_amount_paise: amountPaise,
+      p_note: note || null,
+    }),
+  );
+export const setCreditLimit = async (placeId, limitPaise) =>
+  must(
+    await supabase.rpc("admin_set_credit_limit", { p_place_id: placeId, p_limit_paise: limitPaise }),
+  );
+/** A new private link for the partner; the old one stops working at once. */
+export const resetPartnerLink = async (placeId) =>
+  must(await supabase.rpc("admin_reset_partner_link", { p_place_id: placeId }));

@@ -69,6 +69,7 @@ const SAMPLES: Record<string, string[]> = {
     "https://inroomdining.in/receipt/2f6c1d0e",
   ],
   ird_property_order_cod: ["101", "30 Sept, 7:42 pm", "IRD-1001"],
+  ird_property_breakfast: ["101", "30 Sept, 8:10 am", "IRD-1001"],
   ird_guest_confirmation_cod: [
     "Asha",
     "IRD-1001",

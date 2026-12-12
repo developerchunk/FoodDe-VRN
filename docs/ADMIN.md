@@ -7,7 +7,7 @@ download it. Who gets in is decided by the database (`admin_users`, migration
 | Role | Sees |
 |---|---|
 | `admin` | Orders · Menu · Kitchens · Categories · Accommodation Partners · Delivery partners |
-| `super_admin` | Top picks & order (scheduled top picks, category order and kitchen order by time of day — migration 0035) · Analytics (today / daily / weekly / monthly) · Activity (anonymous guest activity, any range or hours) · Coupons (the best eligible one applies itself) · Settings (delivery charge, packing charge, free-delivery threshold, minimum order, alerts number) — read-only everywhere else |
+| `super_admin` | Breakfast combos and Partner credit (scheduled breakfast on an accommodation partner's credit — migration 0040, see below) · Top picks & order (scheduled top picks, category order and kitchen order by time of day — migration 0035) · Analytics (today / daily / weekly / monthly) · Activity (anonymous guest activity, any range or hours) · Coupons (the best eligible one applies itself) · Settings (delivery charge, packing charge, free-delivery threshold, minimum order, alerts number) — read-only everywhere else |
 
 One person may hold both roles (one row each).
 
@@ -24,6 +24,42 @@ database checks the time of the Google sign-in carried in the session token, so
 after 30 minutes every admin read, write and action is refused, whatever the
 page does; the page shows the time left and, at the end, signs that browser out
 and asks for Google again. Guests' sessions are not affected.
+
+## Scheduled breakfast (migration 0040)
+
+An accommodation partner schedules breakfast for a room on credit; the guest
+orders it from the room's QR without paying or seeing a price. CLAUDE.md has
+the rules. The super admin's two pages:
+
+- **Breakfast combos** (`/admin/breakfast`). One combo = one guest's breakfast
+  at a price, from one restaurant's dishes. Grouped by price, because that is
+  what a partner chooses. A price with no active combo (or whose restaurant is
+  switched off) cannot be chosen by partners. A combo that has been ordered
+  cannot be deleted — switch it off.
+- **Partner credit** (`/admin/credit`). Per partner: owed now, reserved for
+  coming mornings, available, and the credit line (₹2,000 by default). Open
+  one to record a **settlement** (paid what was owed), a **deposit** (paid
+  ahead) or an **adjustment** (either way, with a note — e.g. giving back a
+  morning the kitchen could not serve), change the credit line, and copy or
+  **replace** the partner's private link (`/partner/<token>`; replacing it
+  stops the old one at once). The statement lists every morning — scheduled,
+  open, ordered, not ordered, cancelled — and every payment.
+
+A morning is charged from the moment its hours open, whether or not the guest
+orders; nothing here refunds it automatically. If an order is cancelled while
+the hours are still open, the guest can order again.
+
+To turn it on:
+
+1. Apply migration `0040_breakfast.sql`.
+2. `supabase functions deploy breakfast-order --use-api`, and redeploy
+   `whatsapp-dispatch`, `payment-verify`, `payment-webhook`, `order-cod` and
+   `whatsapp-webhook` (they share the message wording in `_shared/fanout.ts`).
+3. Submit the new template `ird_property_breakfast`
+   (`scripts/whatsapp-templates.ts <WABA_ID> --create`). Until Meta approves
+   it the partner gets the ordinary `ird_property_order` wording instead.
+4. Create combos, then send each partner its link from Partner credit.
+5. `npm run verify:security`.
 
 ## Going live — in this order
 

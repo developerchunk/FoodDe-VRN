@@ -132,9 +132,13 @@ export default function OrdersPage() {
                 <strong>{o.order_no}</strong>
                 <p className="muted">{formatDateTime(o.created_at)}</p>
               </div>
-              <strong className="rupee history-card__amt">
-                {rupees(o.total_paise)}
-              </strong>
+              {o.payment_method === "credit" ? (
+                <span className="history-card__tag">Breakfast</span>
+              ) : (
+                <strong className="rupee history-card__amt">
+                  {rupees(o.total_paise)}
+                </strong>
+              )}
             </div>
             {/* Two sources feed this list and they must agree on the shape.
                 They did not once, and .map() on undefined blanked the whole
@@ -166,9 +170,11 @@ export default function OrdersPage() {
                   )}
                 </button>
               )}
-              <Link to={`/receipt/${o.token}`} className="btn btn-ghost">
-                View receipt
-              </Link>
+              {o.payment_method !== "credit" && (
+                <Link to={`/receipt/${o.token}`} className="btn btn-ghost">
+                  View receipt
+                </Link>
+              )}
               <Link to={`/order/${o.token}`} className="btn btn-ghost">
                 Track order
               </Link>

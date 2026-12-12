@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import { CartProvider } from "./context/CartProvider.jsx";
 import { PropertyProvider } from "./utils/property.js";
+import { BreakfastProvider } from "./context/BreakfastProvider.jsx";
 import "./index.css";
 import "./styles/layout.css";
 import "./styles/menu.css";
@@ -14,9 +15,11 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <PropertyProvider>
-        <CartProvider>
-          <App />
-        </CartProvider>
+        <BreakfastProvider>
+          <CartProvider>
+            <App />
+          </CartProvider>
+        </BreakfastProvider>
       </PropertyProvider>
     </BrowserRouter>
   </StrictMode>,

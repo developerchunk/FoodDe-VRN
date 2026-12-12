@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { useReceipt } from "../hooks/useReceipt";
 import { rupees } from "../utils/format";
 import { Cloche } from "../components/Icons";
@@ -56,6 +56,10 @@ export default function ReceiptPage() {
       </main>
     );
   }
+
+  /* A breakfast on the accommodation partner's credit: the guest paid nothing
+     and is shown no amounts, so there is no receipt -- only the order. */
+  if (order.payment_method === "credit") return <Navigate to={`/order/${id}`} replace />;
 
   /* get_receipt returns one flat row: line items in `items`, every amount in
      integer paise. ReceiptDoc draws it; this page only frames it. */

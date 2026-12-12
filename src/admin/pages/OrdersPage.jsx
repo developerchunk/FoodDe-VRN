@@ -362,6 +362,8 @@ function Messages({ order, busy, run }) {
 /* How the order is paid. A cash-on-delivery order also carries the rider's
    collect page, for when the link has to be passed on by hand. */
 function Payment({ order }) {
+  if (order.payment_method === "credit")
+    return <p className="adm-muted">Scheduled breakfast · on the accommodation partner’s credit</p>;
   if (order.payment_method !== "cod") return null;
   const state = order.collected_at
     ? order.collected_via === "cash"

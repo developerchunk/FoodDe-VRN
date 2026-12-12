@@ -50,6 +50,23 @@ so a failure is always visible there and on the admin Orders page.
    in Razorpay), and can record a kitchen's answer given by phone, assign or
    change the rider, and retry any failed message.
 
+### Scheduled breakfast (migration 0040)
+
+A breakfast an accommodation partner scheduled is ordered by the guest with
+nothing to pay (`payment_method` `credit`). The `breakfast-order` edge function
+places it with the guest's own session (`place_breakfast_order`) and sends
+step 1 straight away. It then moves exactly as above, except:
+
+- the guest is **not** sent `ird_guest_confirmation` — they paid nothing and
+  are never told an amount. They still get accepted / out for delivery /
+  delivered, and the "receipt" link in the delivered message opens the order
+  page (there is no receipt for these orders);
+- the accommodation partner gets `ird_property_breakfast` ("…was ordered… It
+  is on your In Room Dining credit…"), falling back to `ird_property_order`
+  until the new template is approved;
+- the kitchen reads each combo with its dishes:
+  `2 × Braj Breakfast (Aloo Puri, Sweet Lassi, Masala Chai)`.
+
 ### Cash on delivery (migration 0031)
 
 The guest picks **Cash on delivery** at checkout. The `order-cod` edge function
@@ -79,6 +96,7 @@ then:
 
 ```bash
 supabase functions deploy order-cod --use-api
+supabase functions deploy breakfast-order --use-api
 supabase functions deploy payment-create-order --use-api
 supabase functions deploy payment-verify --use-api
 supabase functions deploy payment-webhook --no-verify-jwt --use-api

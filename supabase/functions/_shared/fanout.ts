@@ -79,6 +79,20 @@ export const TEMPLATES = {
       "An In Room Dining order has been placed for Room {{1}} at {{2}}. " +
       "Order number {{3}}. The guest pays on delivery, and the food will be delivered to the room.",
   },
+  /* A breakfast the accommodation partner scheduled, on its credit (migration
+     0040). Until Meta approves it, the ordinary wording goes instead. */
+  property_breakfast: {
+    name: "ird_property_breakfast",
+    body:
+      "The breakfast you scheduled for Room {{1}} was ordered at {{2}}. " +
+      "Order number {{3}}. It is on your In Room Dining credit, and the food will be delivered to the room.",
+    fallback: {
+      name: "ird_property_order",
+      body:
+        "An In Room Dining order has been placed for Room {{1}} at {{2}}. " +
+        "Order number {{3}}. It is paid, and the food will be delivered to the room.",
+    },
+  },
   guest_confirmation: {
     name: "ird_guest_confirmation",
     body:
@@ -299,6 +313,9 @@ export function compose(row: Row, { order: o, items, tickets }: Loaded): Message
   /* Cash on delivery whose money is not in yet: the guest and the
      accommodation partner are told it is still to be paid. */
   const due = o.payment_method === "cod" && !o.collected_at;
+  /* A scheduled breakfast on the accommodation partner's credit: the guest
+     pays nothing and is never told an amount, so they have no receipt. */
+  const onCredit = o.payment_method === "credit";
   const firstName = String(o.guest_name || "").split(" ")[0] || "there";
 
   if (kind === "kitchen_ack" || kind === "delivery_ack") {
@@ -395,6 +412,7 @@ export function compose(row: Row, { order: o, items, tickets }: Loaded): Message
       break;
     case "property_order":
       if (due) tpl = "property_order_cod";
+      else if (onCredit) tpl = "property_breakfast";
       params = [room, istTime(o.paid_at ?? o.created_at), o.order_no];
       break;
     case "guest_confirmation":
@@ -434,7 +452,7 @@ export function compose(row: Row, { order: o, items, tickets }: Loaded): Message
         String(o.guest_name || "").split(" ")[0] || "there",
         o.order_no,
         room,
-        `${siteUrl()}/receipt/${o.receipt_token}`,
+        `${siteUrl()}/${onCredit ? "order" : "receipt"}/${o.receipt_token}`,
       ];
       break;
     case "guest_accepted":

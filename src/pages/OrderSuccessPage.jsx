@@ -134,6 +134,10 @@ export default function OrderSuccessPage() {
     }
   }, [id, refresh]);
 
+  /* A breakfast the accommodation partner scheduled, on its credit: nothing
+     was paid, no amount is shown and there is no receipt. */
+  const breakfast = order?.payment_method === "credit";
+
   /* Derived, not animated. */
   const stage = STAGE_FOR[order?.status] ?? 0;
   const cancelled = order?.status === "cancelled";
@@ -273,13 +277,24 @@ export default function OrderSuccessPage() {
           </svg>
         </div>
 
-        <h1 className="success__title">Your order is confirmed</h1>
+        <h1 className="success__title">
+          {breakfast ? "Your breakfast is ordered" : "Your order is confirmed"}
+        </h1>
+        {breakfast ? (
+          <p className="success__sub">
+            Thank you, <strong>{order.guest_name.split(" ")[0]}</strong>. We will
+            send updates to <strong>{maskPhone(order.guest_phone)}</strong> on
+            WhatsApp, and we will call this number if the rider needs
+            directions.
+          </p>
+        ) : (
         <p className="success__sub">
           Thank you, <strong>{order.guest_name.split(" ")[0]}</strong>. We have
           sent the confirmation to{" "}
           <strong>{maskPhone(order.guest_phone)}</strong> on WhatsApp, and we
           will call this number if the rider needs directions.
         </p>
+        )}
 
         <div className="success__meta">
           <div>
@@ -296,6 +311,7 @@ export default function OrderSuccessPage() {
               <ClockIcon size={16} /> {etaText}
             </strong>
           </div>
+          {!breakfast && (
           <div>
             <small>
               {order.payment_method === "cod"
@@ -306,11 +322,13 @@ export default function OrderSuccessPage() {
             </small>
             <strong className="rupee">{rupees(order.total_paise)}</strong>
           </div>
+          )}
         </div>
 
         <div className="success__actions">
           {/* /receipt/:id is the receipt TOKEN, which is what `id` already is
               here. Passing order_no instead looked right and found nothing. */}
+          {!breakfast && (
           <Link
             to={`/receipt/${id}`}
             state={{ from: `/order/${id}` }}
@@ -318,12 +336,15 @@ export default function OrderSuccessPage() {
           >
             View receipt
           </Link>
+          )}
           <Link to="/orders" state={{ from: `/order/${id}` }} className="btn btn-ghost">
             Your orders
           </Link>
+          {!breakfast && (
           <button type="button" className="btn btn-ghost" onClick={reorder}>
             Order this again
           </button>
+          )}
           <Link to="/menu" className="btn btn-ghost">
             Back to menu
           </Link>
@@ -396,7 +417,9 @@ export default function OrderSuccessPage() {
           <h2 className="track__title">Following your order</h2>
           {cancelled ? (
             <p className="track__cancelled">
-              {order.payment_method === "cod" && !order.is_paid
+              {breakfast
+                ? "This order was cancelled. Please ask at the front desk about your breakfast."
+                : order.payment_method === "cod" && !order.is_paid
                 ? "This order was cancelled. Nothing was charged."
                 : "This order was cancelled. What you paid will be refunded to your original payment method."}
             </p>
@@ -442,11 +465,12 @@ export default function OrderSuccessPage() {
                 <span className="mini-lines__name">
                   {l.name} <em>× {l.qty}</em>
                 </span>
-                <span className="rupee">{rupees(l.line_total_paise)}</span>
+                {!breakfast && <span className="rupee">{rupees(l.line_total_paise)}</span>}
               </li>
             ))}
           </ul>
 
+          {!breakfast && (
           <div className="summary-card__total">
             <span>
               {order.payment_method === "cod" && !order.is_paid
@@ -455,6 +479,7 @@ export default function OrderSuccessPage() {
             </span>
             <strong className="rupee">{rupees(order.total_paise)}</strong>
           </div>
+          )}
 
           <div className="summary-card__addr">
             <h3>Delivering to</h3>

@@ -1,0 +1,239 @@
+/* ==========================================================================
+   Scheduled breakfast: the guest's page at /breakfast and its notice on the
+   menu. No amounts anywhere on these screens.
+   ========================================================================== */
+
+.bf {
+  /* room for the order bar pinned to the bottom of a phone */
+  padding-bottom: 28px;
+}
+.bf__head {
+  margin-bottom: 18px;
+}
+.bf__from {
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+.bf__more {
+  margin-top: 26px;
+  text-align: center;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.bf__more a {
+  color: var(--teal-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bf__error {
+  margin-top: 12px;
+}
+
+/* which restaurant cooks it */
+.bf-kitchens {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+.bf-kitchens::-webkit-scrollbar {
+  display: none;
+}
+.bf-kitchens__tab {
+  flex: none;
+  display: grid;
+  gap: 1px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--sand-deep);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+.bf-kitchens__tab small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+.bf-kitchens__tab.is-on {
+  background: var(--ird-teal);
+  border-color: var(--ird-teal);
+  color: #fff;
+}
+.bf-kitchens__tab.is-on small {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* the combos */
+.bf-combos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.bf-combo {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px 12px 12px;
+}
+.bf-combo__art {
+  width: 84px;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--teal-100);
+  color: var(--teal-600);
+}
+.bf-combo__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bf-combo__name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bf-combo__name .veg-mark {
+  flex: none;
+}
+.bf-combo__items {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.bf-combo__desc {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.bf-combo.is-off .bf-combo__art,
+.bf-combo.is-off .bf-combo__body {
+  opacity: 0.5;
+  filter: saturate(0.4);
+}
+.bf-combo .dish__add:disabled {
+  background: var(--sand-deep);
+  color: var(--ink-faint);
+  box-shadow: none;
+  cursor: default;
+}
+
+.bf-none {
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+/* who it is for */
+.bf-details {
+  margin-top: 18px;
+  padding: 20px;
+}
+.bf-details__title {
+  font-size: 19px;
+  margin-bottom: 14px;
+}
+
+/* the order bar */
+.bf-bar {
+  position: sticky;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 40;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 10px 10px 20px;
+  border-radius: 999px;
+  background: var(--ird-teal);
+  box-shadow: var(--shadow-lg);
+}
+.bf-bar__info {
+  display: grid;
+  line-height: 1.25;
+  color: var(--cream);
+  min-width: 0;
+}
+.bf-bar__info strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.bf-bar__info span {
+  font-size: 12.5px;
+  opacity: 0.82;
+}
+.bf-bar__cta {
+  flex: none;
+  border-radius: 999px;
+}
+
+/* the notice on the menu */
+.bf-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+  padding: 14px 16px 14px 18px;
+  border-radius: var(--radius);
+  background: var(--gold-soft);
+  border: 1px solid rgba(217, 154, 43, 0.45);
+}
+.bf-note__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.bf-note__text strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--teal-900);
+}
+.bf-note__text span {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 560px) {
+  .bf-combo {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .bf-combo__art {
+    width: 68px;
+  }
+  .bf-combo__pick {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -6px;
+  }
+  .bf-combo__name {
+    font-size: 16.5px;
+  }
+  .bf-bar__info span {
+    display: none;
+  }
+}

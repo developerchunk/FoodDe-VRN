@@ -9,7 +9,7 @@ export default function MobileCartBar() {
   const { pathname } = useLocation();
 
   /* not on the home page either: it offers no way into ordering */
-  const hiddenOn = ["/", "/cart", "/checkout"];
+  const hiddenOn = ["/", "/cart", "/checkout", "/breakfast"];
   if (
     !bill.itemCount ||
     hiddenOn.includes(pathname) ||

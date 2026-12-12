@@ -6,6 +6,7 @@ import KitchenCard from "../components/KitchenCard";
 import MenuItemCard from "../components/MenuItemCard";
 import OfferStrip from "../components/OfferStrip";
 import TopPicks from "../components/TopPicks";
+import BreakfastNote from "../components/BreakfastNote";
 import { DishPicture } from "../components/DishParts";
 import { ArrowIcon, Cloche, SearchIcon, StarIcon } from "../components/Icons";
 import { matches, orderCategories, orderKitchens, topPicks } from "../lib/curation";
@@ -155,6 +156,7 @@ export default function DiscoverPage() {
       </div>
 
       <div className="wrap disc__body">
+        <BreakfastNote />
         {loading ? (
           <div className="empty-state card">
             <span className="spinner spinner--dark" aria-hidden="true" />

@@ -1,0 +1,199 @@
+/* Breakfast combos and partner credit (super admin). */
+
+/* ------------------------------------------------------------------ combos */
+.adm-bf-tier + .adm-bf-tier {
+  margin-top: 26px;
+}
+.adm-bf-tier__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.adm-bf-prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.adm-bf-price {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sand-deep);
+  background: var(--paper);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.adm-bf-price.is-on {
+  background: var(--ird-teal);
+  border-color: var(--ird-teal);
+  color: #fff;
+}
+
+.adm-bf-dishes {
+  display: grid;
+  gap: 8px;
+}
+.adm-bf-dishes__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.adm-bf-dishes__search {
+  width: min(220px, 100%);
+  padding-block: 8px;
+}
+.adm-bf-dishlist {
+  display: grid;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--sand-deep);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.adm-bf-dishlist li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  min-height: 52px;
+}
+.adm-bf-dishlist li + li {
+  border-top: 1px solid var(--sand);
+}
+.adm-bf-dishlist li.is-in {
+  background: var(--teal-100);
+}
+.adm-bf-dishlist__name {
+  display: grid;
+  min-width: 0;
+  font-size: 15px;
+}
+.adm-bf-dishlist__name small {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+.adm-bf-qty {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border-radius: 10px;
+  background: var(--ird-teal);
+  color: #fff;
+}
+.adm-bf-qty button {
+  width: 34px;
+  height: 36px;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+}
+.adm-bf-qty strong {
+  min-width: 20px;
+  text-align: center;
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+}
+.adm-bf-value {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.adm-bf-value strong {
+  color: var(--teal-800);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ credit */
+.adm-bf-total {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.adm-bf-total strong {
+  color: var(--teal-900);
+  font-size: 18px;
+  margin-left: 4px;
+}
+.adm-bf-owed {
+  color: var(--ember-deep);
+}
+.adm-bf-sub {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.adm-bf-statement {
+  display: grid;
+  gap: 16px;
+}
+.adm-bf-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.adm-bf-tiles > div {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--sand-deep);
+  background: var(--paper);
+}
+.adm-bf-tiles dt {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.adm-bf-tiles dd {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--teal-900);
+  font-variant-numeric: tabular-nums;
+}
+.adm-bf-tiles .is-lead {
+  background: var(--ird-teal);
+  border-color: var(--ird-teal);
+}
+.adm-bf-tiles .is-lead dt {
+  color: var(--teal-100);
+}
+.adm-bf-tiles .is-lead dd {
+  color: #fff;
+}
+.adm-bf-tiles dd.is-owed {
+  color: var(--ember-deep);
+}
+
+.adm-bf-box {
+  padding: 14px 16px 16px;
+  border: 1px solid var(--sand-deep);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.adm-bf-box:not(.adm-form) {
+  display: grid;
+  gap: 10px;
+}
+.adm-bf-box .adm-section-title {
+  margin-top: 0;
+}
+.adm-bf-inline {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.adm-bf-inline .adm-field {
+  flex: 1 1 200px;
+}
+.adm-bf-linkrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

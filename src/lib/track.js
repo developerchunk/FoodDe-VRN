@@ -29,14 +29,14 @@ const SEEN_KEY = "ird.seen.v1";
 const STAY_KEY = "ird.stay.v1";
 
 /* Staff and riders are not guests: their pages are never counted. */
-const UNTRACKED = /^\/(admin|collect)(\/|$)/;
+const UNTRACKED = /^\/(admin|collect|partner)(\/|$)/;
 
 /* Developing locally must not fill the production numbers; the events are
    logged to the console instead, to check the wiring. */
 const LOG_ONLY = import.meta.env.DEV;
 
 const KNOWN_PAGES = new Set([
-  "/", "/menu", "/cart", "/cart/coupons", "/orders", "/profile", "/about",
+  "/", "/menu", "/breakfast", "/cart", "/cart/coupons", "/orders", "/profile", "/about",
   "/terms", "/privacy", "/refunds", "/delivery", "/contact",
 ]);
 

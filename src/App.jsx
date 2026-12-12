@@ -5,6 +5,7 @@ import {
   useLocation,
   useNavigationType,
   useParams,
+  useSearchParams,
   Navigate,
 } from "react-router-dom";
 import Header from "./components/Header";
@@ -13,6 +14,8 @@ import Toast from "./components/Toast";
 import MobileCartBar from "./components/MobileCartBar";
 import HomePage from "./pages/HomePage";
 import DiscoverPage from "./pages/DiscoverPage";
+import BreakfastPage from "./pages/BreakfastPage";
+import { useBreakfast } from "./context/breakfast-context";
 import KitchenPage from "./pages/KitchenPage";
 import KitchenSwitchDialog from "./components/KitchenSwitchDialog";
 import CheckoutPage from "./pages/CheckoutPage";
@@ -31,6 +34,8 @@ import { track } from "./lib/track";
 /* Its own chunk: a guest who scans a room's QR code never downloads any of the
    admin site. */
 const AdminApp = lazy(() => import("./admin/AdminApp"));
+/* The accommodation partner's breakfast page, opened by its private link. */
+const PartnerApp = lazy(() => import("./partner/PartnerApp"));
 
 /* Where each page was scrolled to, so Back from a kitchen returns the guest
    to the same place in the kitchen list rather than to its top. */
@@ -77,8 +82,35 @@ function LegacyRoomLink() {
   return <Navigate to={`/menu?id=${encodeURIComponent(code)}`} replace />;
 }
 
+/* A room whose accommodation partner has scheduled breakfast (migration 0040):
+   scanning its QR in the breakfast hours opens the breakfast, not the menu.
+   Only a scan does this -- the link carries ?id= then -- so "Browse the full
+   menu" from the breakfast page stays on the menu. The menu is shown while the
+   answer is on its way, so no other scan waits for it. */
+function MenuEntry() {
+  const [params] = useSearchParams();
+  const { breakfast } = useBreakfast();
+  if (params.get("id") && breakfast?.state === "open") {
+    return <Navigate to="/breakfast" replace />;
+  }
+  return <DiscoverPage />;
+}
+
 export default function App() {
   const { pathname } = useLocation();
+
+  /* Like the admin site: its own layout, none of the guest chrome. */
+  if (pathname.startsWith("/partner/")) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/partner/:token" element={<PartnerApp />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
 
   /* The admin site has its own layout and none of the guest chrome: no cart,
      no room header, no footer. */
@@ -105,7 +137,9 @@ export default function App() {
       <ErrorBoundary>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/menu" element={<DiscoverPage />} />
+          <Route path="/menu" element={<MenuEntry />} />
+          {/* the breakfast an accommodation partner scheduled for this room */}
+          <Route path="/breakfast" element={<BreakfastPage />} />
           <Route path="/restaurant/:id" element={<KitchenPage />} />
           {/* the first address restaurant pages had */}
           <Route path="/kitchen/:id" element={<LegacyKitchenLink />} />

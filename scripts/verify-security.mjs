@@ -128,6 +128,30 @@ await check("curations — table closed to the browser", blocked, () =>
   db.from("curations").select("id"),
 );
 
+/* Scheduled breakfast (0040). What an accommodation partner owes, its private
+   link and what it has scheduled are reached only through functions; a guest
+   gets its room's breakfast from get_breakfast(), which never carries an
+   amount. A link nobody was given opens nothing. */
+await check("partner_accounts — links and credit lines private", refused, () =>
+  db.from("partner_accounts").select("place_id, token"),
+);
+await check("partner_ledger — private", refused, () => db.from("partner_ledger").select("id"));
+await check("breakfast_bookings — private", refused, () =>
+  db.from("breakfast_bookings").select("id, amount_paise"),
+);
+await check("breakfast_combos — prices closed to the browser", blocked, () =>
+  db.from("breakfast_combos").select("id, price_paise"),
+);
+await check("breakfast_combo_items — closed to the browser", blocked, () =>
+  db.from("breakfast_combo_items").select("combo_id"),
+);
+await check("get_breakfast() — nothing for an unknown room", (data, error) => !error && data === null, () =>
+  db.rpc("get_breakfast", { p_code: "nope" }),
+);
+await check("partner_dashboard() — nothing for an unknown link", (data, error) => !error && data === null, () =>
+  db.rpc("partner_dashboard", { p_token: "00000000-0000-4000-8000-000000000000" }),
+);
+
 /* Writes must go through the edge function, which recomputes the price.
    The amounts clear the minimum-order trigger (0025), which runs before row
    level security and would otherwise answer first -- a check that passes on
@@ -178,6 +202,20 @@ const RPCS = {
     args: { p_order_id: "00000000-0000-0000-0000-000000000000", p_status: "cancelled" },
     exposed: false,
   },
+  /* Scheduled breakfast (0040): the credit screens are the super admin's, a
+     breakfast order needs a guest session, and the helpers are internal. */
+  admin_partner_credit: { args: {}, exposed: false },
+  admin_save_breakfast_combo: { args: { p: {} }, exposed: false },
+  admin_record_partner_payment: {
+    args: { p_place_id: "x", p_kind: "deposit", p_amount_paise: 100 },
+    exposed: false,
+  },
+  admin_set_credit_limit: { args: { p_place_id: "x", p_limit_paise: 100 }, exposed: false },
+  admin_reset_partner_link: { args: { p_place_id: "x" }, exposed: false },
+  place_breakfast_order: { args: { p_code: "nope", p_items: [], p_guest: {} }, exposed: false },
+  partner_credit: { args: { p_place_id: "x" }, exposed: false },
+  partner_place: { args: { p_token: "00000000-0000-4000-8000-000000000000" }, exposed: false },
+  breakfast_tiers: { args: {}, exposed: false },
 };
 
 console.log("\nWhich functions the browser may call\n");
@@ -210,6 +248,19 @@ if (anonErr) {
   await check("settings — still private", blocked, () => db.from("settings").select("key"));
   await check("coupons — still private", blocked, () => db.from("coupons").select("code"));
   await check("message_log — still private", blocked, () => db.from("message_log").select("id"));
+  await check("partner_accounts — still private", refused, () =>
+    db.from("partner_accounts").select("token"),
+  );
+  await check("breakfast_bookings — still private", refused, () =>
+    db.from("breakfast_bookings").select("id"),
+  );
+  await check("breakfast_combos — prices still hidden", blocked, () =>
+    db.from("breakfast_combos").select("id, price_paise"),
+  );
+  await check("admin_partner_credit — not for a guest", refused, () => db.rpc("admin_partner_credit"));
+  await check("admin_record_partner_payment — not for a guest", refused, () =>
+    db.rpc("admin_record_partner_payment", { p_place_id: "x", p_kind: "deposit", p_amount_paise: 100 }),
+  );
   await check("menu_items — still cannot be repriced", blocked, () =>
     db.from("menu_items").update({ price_paise: 1 }).neq("id", "").select("id"),
   );

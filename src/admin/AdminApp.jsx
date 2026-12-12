@@ -16,6 +16,8 @@ import ActivityPage from "./pages/ActivityPage";
 import CouponsPage from "./pages/CouponsPage";
 import OrderListPage from "./pages/OrderListPage";
 import CurationPage from "./pages/CurationPage";
+import BreakfastPage from "./pages/BreakfastPage";
+import CreditPage from "./pages/CreditPage";
 import "./admin.css";
 
 /**
@@ -39,6 +41,8 @@ const ADMIN_NAV = [
 const SUPER_NAV = [
   { to: "order-list", label: "Order list" },
   { to: "curation", label: "Top picks & order" },
+  { to: "breakfast", label: "Breakfast combos" },
+  { to: "credit", label: "Partner credit" },
   { to: "analytics", label: "Analytics" },
   { to: "activity", label: "Activity" },
   { to: "coupons", label: "Coupons" },
@@ -326,6 +330,8 @@ export default function AdminApp() {
             <>
               <Route path="order-list" element={<OrderListPage />} />
               <Route path="curation" element={<CurationPage />} />
+              <Route path="breakfast" element={<BreakfastPage />} />
+              <Route path="credit" element={<CreditPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="activity" element={<ActivityPage />} />
               <Route path="coupons" element={<CouponsPage />} />

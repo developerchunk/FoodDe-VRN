@@ -40,7 +40,41 @@ fanned out to whoever has to act on it.
    "Start a new cart?" (Go back / Start new cart); the database refuses a
    mixed order too (migration 0036).
 5. They pay, and **only then** is the order placed. Every order is pre-paid;
-   nothing reaches a kitchen before payment is confirmed.
+   nothing reaches a kitchen before payment is confirmed. (The one exception
+   is a breakfast the accommodation partner scheduled — see below.)
+
+## Scheduled breakfast — on the accommodation partner's credit
+
+Migration 0040. The one order a guest does not pay for.
+
+- **The accommodation partner (AP) schedules it** at its private page,
+  `/partner/<token>`: a room, the number of guests, a price per guest, the
+  mornings (a date range; each morning is its own booking) and the hours it
+  may be ordered in (07:00–11:00 unless they change them). There is no
+  sign-in — holding the link is the authorisation, and the super admin can
+  replace it.
+- **The super admin builds the combos** at `/admin/breakfast`. A combo is one
+  guest's breakfast at a set price, made from the dishes of **one**
+  restaurant. An AP can only choose a price that has a combo on offer.
+- **The guest scans the room's QR in those hours and lands on `/breakfast`**,
+  not the menu. They see the combos of exactly the price the AP chose — never
+  a dearer or cheaper one — pick up to one per guest, all from one restaurant,
+  and order. The full menu stays one tap away, paid for as usual; after
+  ordering, the QR opens the ordinary menu again.
+- **The guest is never shown an amount.** `get_breakfast()` returns none, and
+  `get_receipt()` / `get_my_orders()` blank every amount on these orders. The
+  guest has no receipt for one, and is not sent the "paid, total" message.
+- **Credit.** Every AP has a credit line (₹2,000 to begin with; the super
+  admin changes it per AP at `/admin/credit`). A morning costs guests × price
+  whatever is then ordered. Scheduling *reserves* it and is refused if the
+  credit cannot cover it. Until the hours open the AP may cancel and get it
+  back; **from the moment they open it is charged in full** — all ordered,
+  some ordered or none. The super admin records what the AP pays: a
+  settlement, a deposit, or an adjustment.
+  `available = credit line + payments − every morning not cancelled`.
+- **The order itself is an ordinary order** with `payment_method = 'credit'`:
+  confirmed the moment it is placed, then the same kitchen → rider → room
+  path and the same WhatsApp messages (the AP's says it is on its credit).
 
 ## What happens on order — the fan-out
 

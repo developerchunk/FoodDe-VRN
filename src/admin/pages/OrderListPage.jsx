@@ -42,6 +42,7 @@ const when = (iso) =>
   });
 
 const payment = (o) => {
+  if (o.payment_method === "credit") return "Breakfast · partner credit";
   if (o.payment_method !== "cod") return o.paid_at ? "Online" : "Not paid";
   if (!o.collected_at) return "Cash on delivery · due";
   return o.collected_via === "cash" ? "Cash on delivery · cash" : "Cash on delivery · online";
