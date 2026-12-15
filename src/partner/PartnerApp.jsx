@@ -64,26 +64,24 @@ function Credit({ credit }) {
   const owed = credit.owed_paise;
   const available = Math.max(credit.available_paise, 0);
   return (
-    <section className="ptr-credit" aria-label="Your credit">
+    <dl className="ptr-credit" aria-label="Your credit">
       <div className="ptr-credit__lead">
-        <small>Available to schedule</small>
-        <strong>{rupees(available)}</strong>
+        <dt>Available</dt>
+        <dd>{rupees(available)}</dd>
       </div>
-      <dl className="ptr-credit__rest">
-        <div>
-          <dt>{owed < 0 ? "Paid ahead" : "To pay"}</dt>
-          <dd>{rupees(Math.abs(owed))}</dd>
-        </div>
-        <div>
-          <dt>Reserved</dt>
-          <dd>{rupees(credit.reserved_paise)}</dd>
-        </div>
-        <div>
-          <dt>Credit line</dt>
-          <dd>{rupees(credit.limit_paise)}</dd>
-        </div>
-      </dl>
-    </section>
+      <div>
+        <dt>{owed < 0 ? "Paid ahead" : "To pay"}</dt>
+        <dd>{rupees(Math.abs(owed))}</dd>
+      </div>
+      <div>
+        <dt>Reserved</dt>
+        <dd>{rupees(credit.reserved_paise)}</dd>
+      </div>
+      <div>
+        <dt>Credit line</dt>
+        <dd>{rupees(credit.limit_paise)}</dd>
+      </div>
+    </dl>
   );
 }
 

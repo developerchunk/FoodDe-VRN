@@ -689,13 +689,33 @@
   }
 }
 
-/* The sticky cart panel takes over from the floating bar on wide screens. */
+/* On wide screens a restaurant's page has the sticky cart panel, which takes
+   over from the floating bar there (the bar is "docked" on those pages). Every
+   other page keeps the bar: the menu's list of restaurants has no cart panel,
+   and until a room is scanned the header has no Cart link either, so without
+   it a dish added from Top picks left no way to the cart at all. A pill the
+   width of a desktop window would be absurd, so it is held to a phone's width
+   and centred. */
 @media (min-width: 1200px) {
   .stay__area {
     display: inline;
   }
-  .mobile-bar {
+  .mobile-bar--docked {
     display: none;
+  }
+  .mobile-bar {
+    left: 50%;
+    right: auto;
+    width: min(520px, calc(100vw - 24px));
+    margin-left: max(-260px, calc(-50vw + 12px));
+    bottom: 20px;
+    /* the entrance slides sideways by half its width, which only suits a bar
+       pinned edge to edge */
+    animation: none;
+  }
+  /* clear of the bar, so "added to your order" never sits on top of it */
+  .toast {
+    bottom: 96px;
   }
 }
 
